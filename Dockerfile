@@ -1,5 +1,7 @@
-FROM nginx:alpine
-COPY index.html /usr/share/nginx/html/
-COPY css /usr/share/nginx/html/css
-COPY js /usr/share/nginx/html/js
-RUN mkdir -p /etc/nginx/templates && printf 'server { listen 10000; root /usr/share/nginx/html; location / { try_files $uri /index.html; } }\n' > /etc/nginx/templates/default.conf.template
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY main.py .
+COPY static static
+CMD ["sh","-c","uvicorn main:app --host 0.0.0.0 --port ${PORT:-10000}"]
