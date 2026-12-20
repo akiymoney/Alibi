@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALIBI / Product Desk</title>
+<style>
+:root{--f5:5px;--f8:8px;--f13:13px;--f21:21px;--f34:34px;--f610:610px;--ink:#101214;--paper:#f2f1ed;--accent:#f5c518}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:13px system-ui,sans-serif;padding:var(--f21)}
+main{max-width:var(--f610);margin:auto}h1{letter-spacing:.13em}label{display:block;margin:var(--f13) 0 var(--f5);opacity:.8}
+input,textarea{width:100%;padding:var(--f8) var(--f13);border:1px solid #444;border-radius:var(--f8);background:#1a1d20;color:var(--paper);font:inherit}
+button{background:var(--accent);color:var(--ink);border:0;border-radius:var(--f8);padding:var(--f13) var(--f21);font-weight:800;cursor:pointer;margin-top:var(--f21)}
+.cats{display:flex;flex-wrap:wrap;gap:var(--f8)}.cats label{margin:0;border:1px solid #444;border-radius:999px;padding:var(--f5) var(--f13);cursor:pointer}
+.cats input{width:auto}.prod{border:1px solid #333;border-radius:var(--f13);padding:var(--f13);margin:var(--f8) 0}
+#msg{color:var(--accent);min-height:var(--f21)}
+</style></head><body><main>
+<h1>ALIBI / PRODUCT DESK</h1><p id="msg"></p>
+<div id="loginbox"><label>Admin password</label><input id="pw" type="password">
+<button onclick="login()">Log in</button></div>
+<form id="editor" hidden onsubmit="return save(event)">
+<label>Product name</label><input id="pname" required placeholder="QUIET VILLAINS TEE">
+<label>Description</label><textarea id="desc" rows="3"></textarea>
+<label>Retail price (USD)</label><input id="price" type="number" step="0.01" min="0" value="32">
+<label>Product type</label><input id="ptype" placeholder="T-shirt">
+<label>Image URLs (one per line)</label><textarea id="images" rows="3"></textarea>
+<label>Sizes (comma separated)</label><input id="sizes" value="S,M,L,XL,XXL">
+<label>Colors (comma separated)</label><input id="colors">
+<label>Printful product ID (optional, link later)</label><input id="pf">
+<label>Categories</label><div class="cats" id="cats"></div>
+<label><input id="pub" type="checkbox" style="width:auto"> Published</label>
+<button>SAVE PRODUCT</button></form>
+<div id="list"></div></main>
+<script>
+const CATS=['T-shirts','Hoodies','Headwear','Accessories','New arrivals','Best sellers','Collection 001'];
+cats.innerHTML=CATS.map(c=>'<label><input type="checkbox" value="'+c+'"> '+c+'</label>').join('');
+async function login(){
+ const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value})});
+ if(r.ok){loginbox.hidden=true;editor.hidden=false;load();}else msg.textContent='Wrong password';}
+async function load(){
+ const r=await fetch('/api/admin/products');if(!r.ok)return false;
+ const d=await r.json();
+ list.innerHTML=d.products.map(p=>'<div class="prod"><b>'+p.name+'</b> — $'+(p.price_cents/100).toFixed(2)+' · '+(p.published?'published':'draft')+' · '+(p.categories||[]).join(', ')+'</div>').join('')||'<p>No products yet.</p>';
+ return true;}
+async function save(e){e.preventDefault();
+ const body={name:pname.value,description:desc.value,price_cents:Math.round(price.value*100),
+  product_type:ptype.value,images:images.value.split('\n').filter(Boolean),
+  sizes:sizes.value.split(',').map(s=>s.trim()).filter(Boolean),
+  colors:colors.value.split(',').map(s=>s.trim()).filter(Boolean),
+  printful_product_id:pf.value||null,published:pub.checked,
+  categories:[...cats.querySelectorAll('input:checked')].map(i=>i.value)};
+ const r=await fetch('/api/admin/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ msg.textContent=r.ok?'Saved.':'Save failed — is DATABASE_URL set?';load();return false;}
+load().then(ok=>{if(ok){loginbox.hidden=true;editor.hidden=false;}});
+</script></body></html>
