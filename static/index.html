@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALIBI — Nothing to prove.</title>
+  <meta name="description" content="ALIBI. Independent streetwear with its own case files. Every story has an alibi.">
+  <meta name="theme-color" content="#F2F1ED">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/logo.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="container">
+
+    <!-- HEADER: logo left, menu centre, search icon + bag right -->
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Alibi, home"><span class="brand-logo" role="img" aria-label="Alibi"></span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#about">About us</a>
+        <a href="#shop">Shop</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
+        <a class="icon-btn" href="#cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- CATCHPHRASE: edit the text; it auto-fits the full width -->
+      <h1 class="mega"><span data-fit>NOTHING TO PROVE</span></h1>
+
+      <section class="bento" aria-label="Featured">
+
+        <!-- TALL SLIDESHOW. Swap each .ph for an <img> when content is specified. -->
+        <article class="card tall" data-slideshow data-interval="8000" role="group" aria-roledescription="carousel" aria-label="New arrivals">
+          <div class="slides">
+            <div class="slide is-active"><div class="ph ph-1"><strong>FILE 001</strong><small>Image slot · tall · content TBD</small></div></div>
+            <div class="slide"><div class="ph ph-2"><strong>FILE 002</strong><small>Image slot · tall · content TBD</small></div></div>
+            <div class="slide"><div class="ph ph-3"><strong>FILE 003</strong><small>Image slot · tall · content TBD</small></div></div>
+          </div>
+          <div class="label-card">
+            <div><h2>#NEW_ARRIVALS</h2><p>Fresh evidence. Every drop opens a new file.</p></div>
+            <a class="arrow-btn" href="#new" aria-label="See new arrivals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10M17 7L7 17"/></svg></a>
+          </div>
+          <div class="controls">
+            <button class="ctl" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="dots"></div>
+            <button class="ctl" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </article>
+
+        <!-- WIDE SLIDESHOW -->
+        <article class="card wide" data-slideshow data-interval="6500" role="group" aria-roledescription="carousel" aria-label="Collections">
+          <div class="slides">
+            <div class="slide is-active" data-caption="#COLLECTION_001"><div class="ph ph-3"><strong>COLLECTION 001</strong><small>Image slot · wide · content TBD</small></div></div>
+            <div class="slide" data-caption="#THE_ALIBI_FILES"><div class="ph ph-1"><strong>THE ALIBI FILES</strong><small>Image slot · wide · content TBD</small></div></div>
+            <div class="slide" data-caption="#QUIET_VILLAINS"><div class="ph ph-2"><strong>QUIET VILLAINS</strong><small>Image slot · wide · content TBD</small></div></div>
+          </div>
+          <div class="notch" id="contact">
+            <a class="pill-cta" href="mailto:hello@alibi.example"><span>CONTACT US</span><span class="pill-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 8l8 6 8-6"/></svg></span></a>
+          </div>
+          <div class="chip" data-caption-out>#COLLECTION_001</div>
+          <div class="controls">
+            <button class="ctl" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="dots"></div>
+            <button class="ctl" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </article>
+
+        <!-- STATIC CARDS -->
+        <a class="card small faq" href="#faq">
+          <p class="muted">Have a question?<br>Talk to the desk.</p>
+          <div class="row"><h2>#FAQ</h2><span class="tag">Popular</span></div>
+        </a>
+        <a class="card small quality" href="#quality">
+          <div class="row top"><h2>#QUALITY</h2><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span></div>
+          <div class="product-slot" aria-hidden="true"><small>Product image slot</small></div>
+        </a>
+        <a class="card small stat" href="#files">
+          <div class="row top"><strong class="num">001</strong><span class="arrow-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h10v10M17 7L7 17"/></svg></span></div>
+          <div class="inner"><p>The Alibi Files. First collection, dropping soon.</p></div>
+        </a>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>© 2026 ALIBI</span><span>Every story has an alibi.</span></footer>
+  </div>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
