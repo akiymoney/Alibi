@@ -10,7 +10,7 @@ Cloned 1:1 from the Urban Streetwear Hub reference: header (logo left, menu cent
 - The catchphrase is the `[data-fit]` span in `index.html` and auto-fits the width.
 
 ## Brand
-- Logo: supplied artwork, embedded in `css/logo.css`. It sits on an ink tile because the wordmark is cream. Original is in `assets/alibi-logo-original.png`.
+- Logo: supplied artwork, embedded in `css/logo.css`. It sits on an ink tile because the wordmark is cream. Original artwork held outside the repo (too large for the GitHub tool); embedded version is canonical here.
 - Accent colour is one variable, `--accent` in `css/styles.css`.
 
 ## Fibonacci
