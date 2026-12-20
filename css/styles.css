@@ -3,7 +3,7 @@
    Documented exceptions are listed in README.md. */
 :root {
   --fib-3: 3px; --fib-5: 5px; --fib-8: 8px; --fib-13: 13px; --fib-21: 21px; --fib-34: 34px;
-  --fib-55: 55px; --fib-89: 89px; --fib-144: 144px; --fib-233: 233px; --fib-377: 377px; --fib-987: 987px;
+  --fib-55: 55px; --fib-89: 89px; --fib-144: 144px; --fib-233: 233px; --fib-377: 377px; --fib-610: 610px; --fib-987: 987px;
 
   --paper: #F2F1ED; --ink: #101214; --cream: #F4F1EA;
   --muted: rgba(244, 241, 234, .62);
