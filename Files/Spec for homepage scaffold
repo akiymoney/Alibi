@@ -1,0 +1,604 @@
+I like this direction. We're establishing a proper design system before Claude or Muse touches the repository.
+
+And I want to carry over something important from Tread and LOCAPA: the visual system is deliberate, not a collection of arbitrary CSS values.
+
+For ALIBI, we'll combine:
+
+* HUF: product discovery, streetwear personality, accessible shopping, and a strong merchandise-led storefront.
+
+* OBEY: editorial composition, graphic art, typography, cultural attitude, and strong visual storytelling.
+
+* Your Pinterest reference: the final deciding influence for the actual visual language and layout.
+
+The result should feel like an independent streetwear publication that happens to be an excellent online shop.
+
+We should not simply recreate either competitor's homepage.
+
+### What I found studying their actual homepages
+
+![WINTER 24
+｜【公式通販 HUF】｜ハフ](https://images.openai.com/static-rsc-4/Sf5BN6-Zi0OsNfdQix9vtSI3wiXuFlVw_mbUimxi7YnbSl9nPv6T_SWDKZTNsjEVpNmUX2qEwwYeaN4VTmcKjFkeYczK_rF9wj2U8AnGlkc-Ug5nkZLUHTgriPGDhXD9SwRjhMKgo1-CYYoSeFrHTGrJtolKGQltWTy1q2wJL6i_8B_EACL5NLdB9U5Y1moo?purpose=fullsize)
+
+HUF
+
+[View HUF homepage](https://hufworldwide.com/?utm_source=chatgpt.com)
+
+Seasonal campaign, product discovery, graphic T-shirts, hoodies, collaborations, and best sellers.
+
+![Hiut Denim | Web Design Inspiration | Siteinspire](https://images.openai.com/static-rsc-4/1Q8a5R3jMxRi-BG-sUNAAnYIIPotLlxkiF6IcWRagVeGtWW5ESGngHmnDxwa_BfZWypT_bqSMXqKqotUqcrbLNMisx50H18ikD_dwM0kL-Wu2bA2Pc7Or8WGlSM05I4KCDYF7uqASA5VkNvN7H1uVINAMecajW8ADsPbMspQ3o5n40MNcFuzGrncpa4FBqIN?purpose=fullsize)
+
+OBEY
+
+[View OBEY homepage](https://obeyclothing.com/?utm_source=chatgpt.com)
+
+Product categories, editorial content, artist identity, records, news, and collections.
+
+HUF's current homepage is particularly useful for its merchandising structure: seasonal campaign, graphic tees, hoodies, collaborations, product discovery, and best sellers. Skateboarding, Streetwear & Sneaker Fashion +1
+
+OBEY brings another dimension: its clothing is treated as a canvas for art and cultural commentary, with editorial and cultural content alongside commerce. OBEY CLOTHING +1
+
+That's exactly the combination I want.
+
+### ALIBI — Homepage Design Specification
+
+# ALIBI — HOMEPAGE DESIGN SPECIFICATION
+
+**Project:** ALIBI Streetwear
+**Document:** Homepage UX/UI and Visual Design Specification
+**Version:** 1.0
+**Status:** Foundational design specification
+**Implementation:** Claude Code or Muse
+**Design references:** HUF, OBEY, and owner-provided Pinterest reference.
+
+---
+
+## 1. DESIGN OBJECTIVE
+
+Create a premium, contemporary urban streetwear storefront for ALIBI.
+
+The homepage must combine:
+
+- HUF's product discovery and merchandise presentation.
+- OBEY's editorial graphic-art aesthetic and cultural personality.
+- The owner's Pinterest visual reference, which will be provided separately.
+
+The result must feel like an independent streetwear publication combined with a premium online clothing store.
+
+It must not resemble a generic dropshipping storefront or an off-the-shelf Shopify theme.
+
+**Core principle: ALIBI sells wearable graphic expression, not just clothing.**
+
+The artwork and creative identity should command attention. Shopping should remain intuitive and effortless.
+
+---
+
+## 2. BRAND IDENTITY
+
+Working brand name: ALIBI.
+
+Primary emblem: Approved custom calligraphic A.
+
+Primary wordmark: Approved ALIBI logo.
+
+The actual approved logo artwork must be located in the appropriate project repository and used as supplied.
+
+Do not recreate the logo with ordinary text, approximate it with a font, or substitute an AI-generated interpretation.
+
+Use the same successful image-embedding approach established during the LOCAPA project.
+
+The emblem should be suitable for discreet placement, while the complete wordmark should be used where full brand identification is appropriate.
+
+Do not invent additional logo variations without approval.
+
+---
+
+## 3. CREATIVE DIRECTION
+
+The design language combines three influences.
+
+### HUF influence
+
+- Clear merchandise hierarchy.
+- Strong collection presentation.
+- Product photography.
+- Easy discovery of T-shirts, hoodies, hats, and accessories.
+- Best-selling and featured product sections.
+- Straightforward shopping navigation.
+
+### OBEY influence
+
+- Editorial visual compositions.
+- Graphic artwork as a central part of the experience.
+- Strong typography.
+- Large-scale imagery.
+- Cultural and artistic storytelling.
+- A visual identity that extends beyond the merchandise itself.
+
+### ALIBI identity
+
+Introduce our own creative language:
+
+- Newspaper-inspired editorial graphics.
+- Fictional headlines.
+- Case-file-inspired collections.
+- Original phrases and wordplay.
+- Noir-inspired imagery.
+- Contemporary streetwear photography.
+- Fibonacci-informed visual compositions.
+
+Do not turn the entire website into a literal crime-themed interface.
+
+The crime-noir identity should be a subtle creative influence, not a costume or gimmick.
+
+---
+
+## 4. FIBONACCI DESIGN SYSTEM — MANDATORY
+
+All meaningful numerical design dimensions must follow the Fibonacci scale, as established in the Tread project.
+
+Use the following primary values:
+
+**3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987**
+
+Extend the sequence where genuinely required.
+
+Apply the scale to:
+
+- Font sizes.
+- Padding.
+- Margins.
+- Gaps.
+- Grid spacing.
+- Image dimensions.
+- Component dimensions.
+- Navigation spacing.
+- Border radii.
+- Border widths where appropriate.
+- Shadow offsets.
+- Shadow blur.
+- Card dimensions.
+- Section spacing.
+- Header height.
+- Button dimensions.
+- Icon dimensions.
+- Responsive layout dimensions.
+- Other meaningful numerical CSS values.
+
+The Fibonacci system should create a consistent visual rhythm throughout the site.
+
+### Rules
+
+1. Do not introduce arbitrary pixel values when an appropriate Fibonacci value exists.
+2. Do not randomly mix unrelated spacing values.
+3. Use consistent relationships between related elements.
+4. Use proportional and responsive layouts where appropriate.
+5. Apply mathematical discipline without sacrificing usability.
+6. Avoid forcing every dimension to be an exact Fibonacci number when it would break a necessary technical or functional constraint.
+7. Document any necessary exceptions.
+
+Typography should use the Fibonacci scale deliberately. Establish a coherent hierarchy rather than assigning every text element a different size.
+
+Use CSS variables for the scale where they simplify consistency.
+
+Example:
+
+--fib-3: 3px;
+--fib-5: 5px;
+--fib-8: 8px;
+--fib-13: 13px;
+--fib-21: 21px;
+--fib-34: 34px;
+--fib-55: 55px;
+--fib-89: 89px;
+--fib-144: 144px;
+--fib-233: 233px;
+--fib-377: 377px;
+--fib-610: 610px;
+
+Do not introduce an unnecessarily complicated design-token framework.
+
+The purpose is visual consistency and proportion, not mathematical ceremony.
+
+---
+
+## 5. HOMEPAGE STRUCTURE
+
+The homepage should follow this general hierarchy.
+
+### SECTION A — HEADER
+
+A clean, confident header.
+
+Elements:
+
+- ALIBI logo.
+- Shop.
+- New Arrivals.
+- Collections.
+- About.
+- Search.
+- Shopping bag/cart.
+
+Keep navigation minimal.
+
+Use the approved logo artwork.
+
+The header must work on desktop, tablet, and mobile.
+
+Mobile navigation should be deliberately designed, not merely squeezed into the desktop layout.
+
+Avoid unnecessary account links or excessive navigation items.
+
+### SECTION B — HERO CAMPAIGN
+
+The hero is the most important visual section.
+
+Use a large editorial campaign image or composed visual.
+
+The hero should communicate the identity of ALIBI immediately.
+
+Potential headline directions:
+
+- THE ALIBI FILES.
+- NO COMMENT.
+- QUIET VILLAINS.
+- NOTHING TO PROVE.
+
+These are creative examples, not mandatory final copy.
+
+The hero should contain:
+
+- A strong campaign image.
+- A concise headline.
+- Minimal supporting copy.
+- A clear SHOP THE DROP action.
+
+Avoid excessive text over the image.
+
+The artwork or photography should carry the visual impact.
+
+Do not use generic stock photos of models posing against plain walls.
+
+### SECTION C — FEATURED DROP
+
+Introduce the current collection.
+
+Display a visually strong collection heading and a curated product presentation.
+
+Initial product types:
+
+- Graphic T-shirts.
+- Hoodies.
+- Hats.
+- Socks.
+
+Products should be visually presented using high-quality photography or manufacturer mockups.
+
+The section should include:
+
+- Product image.
+- Product name.
+- Price.
+- Available options where appropriate.
+- Product detail navigation.
+
+Product imagery must be consistent in scale and presentation.
+
+### SECTION D — EDITORIAL FEATURE
+
+This is where ALIBI differentiates itself from an ordinary clothing store.
+
+Create an editorial feature around an original phrase or concept.
+
+Example:
+
+THE ALIBI TIMES
+
+QUIET VILLAINS.
+
+An editorial newspaper-inspired visual that introduces a featured design or collection.
+
+The section should feel like a magazine feature, not an ordinary product card.
+
+It should connect the brand's creative universe with the clothing.
+
+### SECTION E — SHOP BY CATEGORY
+
+Provide simple access to:
+
+- T-Shirts.
+- Hoodies.
+- Headwear.
+- Accessories.
+
+Use visually appealing category photography or artwork.
+
+Keep the section compact and intuitive.
+
+### SECTION F — FEATURED GRAPHICS / BEST SELLERS
+
+Present a curated selection of products.
+
+Borrow HUF's straightforward product-discovery approach.
+
+Use a consistent product grid with clear images, product names, and prices.
+
+Avoid excessive product cards on the homepage.
+
+Quality and curation are more important than catalog volume.
+
+### SECTION G — BRAND STATEMENT
+
+A concise ALIBI identity statement.
+
+Possible creative direction:
+
+"EVERY STORY HAS AN ALIBI."
+
+Or another approved original brand statement.
+
+This should reinforce the identity without becoming a long About Us essay.
+
+### SECTION H — FOOTER
+
+Include:
+
+- ALIBI logo.
+- Shop navigation.
+- About.
+- Contact.
+- Shipping and returns.
+- Privacy.
+- Terms.
+- Social media.
+- Newsletter signup.
+
+Keep the footer clean and understated.
+
+---
+
+## 6. VISUAL STYLE
+
+The homepage should feel:
+
+- Contemporary.
+- Editorial.
+- Urban.
+- Artistic.
+- Confident.
+- Sophisticated.
+- Slightly mysterious.
+
+Avoid:
+
+- Generic ecommerce layouts.
+- Excessive gradients.
+- Excessive rounded cards.
+- Unnecessary glass effects.
+- Excessive animation.
+- Decorative elements that compete with the artwork.
+- Generic AI-generated fashion imagery.
+- Overly literal crime-themed graphics.
+
+Typography and imagery should do most of the work.
+
+Use generous negative space and strong composition.
+
+---
+
+## 7. RESPONSIVE REQUIREMENTS
+
+Design mobile-first, then expand to tablet and desktop.
+
+Required review sizes:
+
+- 360px.
+- 390px.
+- 430px.
+- 768px.
+- 1024px.
+- 1280px.
+- 1440px and above.
+
+Requirements:
+
+- No overlapping navigation.
+- No horizontal overflow.
+- No distorted imagery.
+- Product cards remain readable.
+- Buttons remain accessible.
+- Typography scales appropriately.
+- Images retain their intended compositions.
+- Mobile shopping remains simple.
+
+Do not assume desktop layouts will automatically work on mobile.
+
+---
+
+## 8. PERFORMANCE AND ACCESSIBILITY
+
+- Optimize images.
+- Use responsive image sizing.
+- Avoid unnecessary JavaScript.
+- Avoid excessive animation.
+- Respect reduced-motion preferences.
+- Maintain readable text contrast.
+- Provide useful image alternative text.
+- Make navigation and shopping controls keyboard accessible.
+- Ensure the website remains fast on mobile connections.
+
+---
+
+## 9. CONTENT AND PRODUCT DATA
+
+The homepage must eventually use real product data from the commerce backend.
+
+Do not permanently hardcode example products into the production storefront.
+
+During the visual design phase, clearly identified placeholders may be used.
+
+The final implementation must support:
+
+- Product name.
+- Price.
+- Product imagery.
+- Available sizes.
+- Available colors.
+- Product status.
+- Collection membership.
+- Product destination.
+
+The design should not assume that all products have identical variants.
+
+---
+
+## 10. IMPLEMENTATION WORKFLOW
+
+The owner will provide:
+
+1. Pinterest homepage reference screenshot.
+2. Approved ALIBI logo artwork.
+3. Any additional creative references.
+
+Claude Code or Muse will inspect the existing project repository before making changes.
+
+The implementation must be based on the actual project structure, not an assumed structure.
+
+### File delivery requirements
+
+Claude Code cannot edit the repository in situ for this workflow.
+
+It must return each changed or newly created file as an individual `.txt` file containing the complete file contents.
+
+For every returned file, identify:
+
+- Original or intended filename.
+- Whether it is new or modified.
+- Complete file contents.
+- Any dependencies or related files.
+- Any required setup instructions.
+
+Do not return partial snippets when a complete file is required.
+
+Do not silently omit unchanged dependencies.
+
+The owner will review and place the returned files into the repository.
+
+Muse may work directly in the repository when appropriate.
+
+Both implementation agents must preserve the approved logo artwork and existing brand assets.
+
+### Review requirements
+
+After implementation:
+
+- Inspect every changed file.
+- Check the actual rendered homepage.
+- Test responsive sizes.
+- Check browser console errors.
+- Verify image loading.
+- Verify navigation.
+- Verify all visible interactions.
+- Confirm Fibonacci compliance.
+- Confirm the design matches the supplied references.
+
+Do not claim that the homepage is complete based only on successful code generation.
+
+---
+
+## 11. SCOPE CONTROL
+
+This phase is homepage design and implementation only.
+
+Do not prematurely build:
+
+- Complex backend functionality.
+- Print-provider API integration.
+- Payment processing.
+- Fulfilment automation.
+- Customer account systems.
+- Unapproved features.
+
+The homepage should be designed with the future commerce architecture in mind, but implementation should follow the project's phase gates.
+
+---
+
+## 12. SUCCESS CRITERIA
+
+The homepage succeeds when:
+
+1. It immediately communicates ALIBI's identity.
+2. It combines strong streetwear merchandising with editorial graphic storytelling.
+3. The logo is used correctly and discreetly.
+4. The visual hierarchy feels intentional.
+5. Fibonacci proportions create a coherent design system.
+6. Products are easy to discover.
+7. The experience works beautifully on mobile and desktop.
+8. It does not look like a generic dropshipping store.
+9. It provides a foundation for future collections and automated commerce.
+
+**NORTH STAR: ALIBI should feel like a creative streetwear label with its own publication, visual language, and cultural identity — not simply an online shop selling printed clothing.**
+
+### My proposed homepage visual hierarchy
+
+This is the structure I'd start with before seeing your Pinterest screenshot:
+
+### ALIBI
+
+SHOP　NEW　COLLECTIONS　 BAG
+
+### THE ALIBI FILES.
+
+A DIFFERENT KIND OF STORY.
+
+SHOP THE DROP →
+
+LATEST INVESTIGATION / COLLECTION 001
+
+![HIERARCHY STUDIOS Unsolved - Black Clue Boxy Oversized T-Shirt - Hierarchy Studios | 60% - Asian Fashion Online Store](https://images.openai.com/static-rsc-4/O9aTijK-pFxb_G1CH2Wsyd2GPeYIcCGcSAa1-FHte2NgUikyhFZigl4KQroi9P24F4sbz1WmJriZJ7UQ7z6I4Abfx-qQtmYeWD2mrUGk7U6_TIjUPLOwnKXV8XD7Jxgus9nYJ74Juf4Vr1p4eU50H5hTzTVY_lhvaFk2Q_vpgaDnglMpH54nwuIR2ekbNLt_?purpose=fullsize)
+
+QUIET VILLAINS
+
+![Luxury Oversized Heavyweight Hoodie - Black – Garments Gallery](https://images.openai.com/static-rsc-4/kJnuZH4FBZ8S71NZznX4xjKxtoR9JhQq0L7BNc713l7KD1mC9oSVb3Q6bYE0imHzzAYCiYJdfaSpa_v0L93y4TS_9EvsFQ8Yf7TG5dTajt0IC74mtHvjd679zo2g9Ogjf8Poa5Z-3piwggQrEtNcfk6KE1GpgzfLL5kjKbZ4oF3ZmSR08vOyJwZUAsZ4gyOL?purpose=fullsize)
+
+NO COMMENT
+
+![BAD VINTAGE™ STRAPBACK CAP WITH PINNACLE EMBROIDERY](https://images.openai.com/static-rsc-4/mpzzUQDgzTrjAV9ecxuYZ8d-8AbHbz13ccIjlDRLkd2axeETVw6cXKwhxAAkDwOIfZ1vv3rxkTZwcE5eBTx_C3fOjUK2qV69ffz7D9lUDCepLEqC-agv_ogmd6J-46oNsujwq6y1Cq0Pvnr8mUu5vwEcyjRvJkyCznfkwkbzGafoxOCoHXuuBU8kcLR9jX7j?purpose=fullsize)
+
+THE SIGNATURE
+
+FROM THE ALIBI TIMES
+
+### QUIET VILLAINS.
+
+Some stories are better left untold.
+
+![Kennan's X Marks the Spot | Wilson Quarterly](https://images.openai.com/static-rsc-4/P58tt252lhGAqvEfVHw96joL-ZQdRB4JWfeXjZYVCF_xlVV0B1_ICyzQ6vDGSWO7UPci0GZt7fcc8RKD0TdQP0jXxaFb1Iwxo0KGXuie5oeutlxPrnw4N2BCwbPZi6NudjCcU_0XiAuth8oxD_NtwlmKGNIdP9B0u_Ar9I0fj7X2zNXs8tK0N1PMNPM4yaBW?purpose=fullsize)
+
+EDITORIAL FEATURE · COLLECTION 001
+
+### EVERY STORY HAS AN ALIBI.
+
+Independent expression. Original graphics. No explanations required.
+
+Early structural wireframe only. Your Pinterest screenshot will determine the actual layout, art direction, and visual proportions.
+
+### How we'll work with the two coding agents
+
+One detail I'd like to lock down: Claude's `.txt` delivery workflow means we need to be particularly strict about complete files and filenames. We shouldn't ask it to return snippets and then try to reconstruct the website ourselves.
+
+The workflow will be:
+
+* You provide the Pinterest screenshot and final Gemini logo.
+
+* We review the visual references and refine the specification.
+
+* I prepare one exact implementation brief for Claude or Muse.
+
+* Claude returns complete `.txt` files, or Muse edits the repository directly.
+
+* We inspect the files and rendered result before approving them.
+
+I would wait for your Pinterest screenshot before issuing the actual homepage implementation prompt. The spec above establishes our direction; the screenshot will establish the visual target.
+
+And one non-negotiable: Fibonacci is our design discipline, but the website must still feel natural. We want mathematical consistency that people experience as beautiful design, not a page that looks like someone forced every measurement into a formula.
