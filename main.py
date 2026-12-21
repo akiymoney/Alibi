@@ -1,104 +1,221 @@
-"""ALIBI backend: product catalog in Neon, private admin, public storefront API.
-Catalog independent of Printful; fulfillment mapping separate (Phase 4)."""
-import os, hashlib, hmac, time, json
-from fastapi import FastAPI, Request, HTTPException
+"""ALIBI backend Phase A: secure catalog foundation.
+Neon = system of record. Catalog independent of Printful; variant-level
+fulfillment mapping. Images: object storage (R2/S3) if configured, else
+local uploads dir (dev only)."""
+import os, hashlib, hmac, time, secrets, re
+from fastapi import FastAPI, Request, HTTPException, UploadFile, File
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="ALIBI")
 DB = os.environ.get("DATABASE_URL")
 ADMIN_PASSWORD = os.environ.get("ALIBI_ADMIN_PASSWORD", "")
-SECRET = os.environ.get("ALIBI_SECRET", ADMIN_PASSWORD)
+SECRET = os.environ.get("ALIBI_SECRET", "")
+UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "uploads")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 def conn():
     import psycopg
     from psycopg.rows import dict_row
     return psycopg.connect(DB, row_factory=dict_row)
 
-def init_db():
-    if not DB: return
+MIGRATIONS = [
+ ("001_products", """CREATE TABLE IF NOT EXISTS products(
+   id serial PRIMARY KEY, name text NOT NULL, slug text UNIQUE NOT NULL,
+   description text DEFAULT '', price_cents int NOT NULL DEFAULT 0,
+   product_type text DEFAULT '', categories text[] DEFAULT '{}',
+   sizes text[] DEFAULT '{}', colors text[] DEFAULT '{}',
+   images text[] DEFAULT '{}', published boolean DEFAULT false,
+   printful_product_id text, created_at timestamptz DEFAULT now(),
+   updated_at timestamptz DEFAULT now())"""),
+ ("002_orders", """CREATE TABLE IF NOT EXISTS orders(
+   id serial PRIMARY KEY, stripe_session_id text UNIQUE, status text DEFAULT 'pending',
+   total_cents int, items jsonb, customer jsonb, printful_order_id text,
+   created_at timestamptz DEFAULT now())"""),
+ ("003_variants", """CREATE TABLE IF NOT EXISTS product_variants(
+   id serial PRIMARY KEY, product_id int REFERENCES products(id) ON DELETE CASCADE,
+   size text DEFAULT '', color text DEFAULT '', price_cents int,
+   available boolean DEFAULT true, printful_variant_id text,
+   printful_sync_variant_id text, print_file_ref text, placement jsonb,
+   fulfillment_status text DEFAULT 'unmapped',
+   UNIQUE(product_id,size,color))"""),
+ ("004_categories", """CREATE TABLE IF NOT EXISTS categories(
+   id serial PRIMARY KEY, name text UNIQUE NOT NULL, kind text DEFAULT 'category')"""),
+ ("005_product_state", """ALTER TABLE products ADD COLUMN IF NOT EXISTS
+   status text DEFAULT 'draft', ADD COLUMN IF NOT EXISTS featured boolean DEFAULT false,
+   ADD COLUMN IF NOT EXISTS seo_title text DEFAULT '', ADD COLUMN IF NOT EXISTS seo_description text DEFAULT ''"""),
+ ("006_webhook_events", """CREATE TABLE IF NOT EXISTS webhook_events(
+   id serial PRIMARY KEY, provider text, event_id text, payload jsonb,
+   processed_at timestamptz DEFAULT now(), UNIQUE(provider,event_id))"""),
+]
+
+def migrate():
+    if not DB:
+        print("WARNING: DATABASE_URL not set; catalog API disabled"); return
     with conn() as c:
-        c.execute("""CREATE TABLE IF NOT EXISTS products(
-          id serial PRIMARY KEY, name text NOT NULL, slug text UNIQUE NOT NULL,
-          description text DEFAULT '', price_cents int NOT NULL DEFAULT 0,
-          product_type text DEFAULT '', categories text[] DEFAULT '{}',
-          sizes text[] DEFAULT '{}', colors text[] DEFAULT '{}',
-          images text[] DEFAULT '{}', published boolean DEFAULT false,
-          printful_product_id text, created_at timestamptz DEFAULT now(),
-          updated_at timestamptz DEFAULT now())""")
-        c.execute("""CREATE TABLE IF NOT EXISTS orders(
-          id serial PRIMARY KEY, stripe_session_id text UNIQUE, status text DEFAULT 'pending',
-          total_cents int, items jsonb, customer jsonb, printful_order_id text,
-          created_at timestamptz DEFAULT now())""")
+        c.execute("CREATE TABLE IF NOT EXISTS schema_migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())")
+        done = {r["name"] for r in c.execute("SELECT name FROM schema_migrations").fetchall()}
+        for name, sql in MIGRATIONS:
+            if name not in done:
+                c.execute(sql); c.execute("INSERT INTO schema_migrations(name) VALUES(%s)", (name,))
+                print("migration", name)
+        for cat in ["T-shirts","Hoodies","Headwear","Accessories"]:
+            c.execute("INSERT INTO categories(name,kind) VALUES(%s,'category') ON CONFLICT DO NOTHING", (cat,))
+        for col in ["New arrivals","Best sellers","Collection 001"]:
+            c.execute("INSERT INTO categories(name,kind) VALUES(%s,'collection') ON CONFLICT DO NOTHING", (col,))
 
 @app.on_event("startup")
 def startup():
-    try: init_db()
-    except Exception as e: print("db init:", e)
+    migrate()  # fail loudly: bad DB config = failed deploy, not silent
 
-def token():
-    return hmac.new(SECRET.encode(), b"alibi-admin", hashlib.sha256).hexdigest()
+# --- auth: expiring signed session, rate-limited login, logout ---
+_sessions = {}   # token -> expiry (single-instance; move to DB if scaled)
+_attempts = {}   # ip -> [timestamps]
 
 def require_admin(req: Request):
-    if not ADMIN_PASSWORD: raise HTTPException(503, "Admin not configured")
-    if not hmac.compare_digest(req.cookies.get("alibi_admin", ""), token()):
+    tok = req.cookies.get("alibi_admin", "")
+    if not tok or _sessions.get(tok, 0) < time.time():
         raise HTTPException(401, "Login required")
 
 @app.post("/api/admin/login")
 async def login(req: Request):
+    ip = req.client.host if req.client else "?"
+    now = time.time()
+    _attempts[ip] = [t for t in _attempts.get(ip, []) if now - t < 300]
+    if len(_attempts[ip]) >= 5: raise HTTPException(429, "Too many attempts")
     body = await req.json()
     if not ADMIN_PASSWORD or not hmac.compare_digest(body.get("password", ""), ADMIN_PASSWORD):
-        raise HTTPException(401, "Wrong password")
+        _attempts[ip].append(now); raise HTTPException(401, "Wrong password")
+    tok = secrets.token_urlsafe(32)
+    _sessions[tok] = now + 7 * 86400
     r = JSONResponse({"ok": True})
-    r.set_cookie("alibi_admin", token(), httponly=True, secure=True, samesite="lax", max_age=30*86400)
+    r.set_cookie("alibi_admin", tok, httponly=True, secure=True, samesite="lax", max_age=7*86400)
     return r
 
+@app.post("/api/admin/logout")
+def logout(req: Request):
+    _sessions.pop(req.cookies.get("alibi_admin", ""), None)
+    r = JSONResponse({"ok": True}); r.delete_cookie("alibi_admin"); return r
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True, "db": bool(DB), "admin_configured": bool(ADMIN_PASSWORD)}
+
+# --- public catalog ---
 @app.get("/api/products")
 def products(category: str = ""):
     if not DB: return {"products": [], "note": "DATABASE_URL not set"}
     with conn() as c:
-        if category:
-            rows = c.execute("SELECT * FROM products WHERE published AND %s = ANY(categories) ORDER BY created_at DESC", (category,)).fetchall()
-        else:
-            rows = c.execute("SELECT * FROM products WHERE published ORDER BY created_at DESC").fetchall()
+        q = "SELECT * FROM products WHERE published AND status='published'"
+        rows = c.execute(q + (" AND %s = ANY(categories)" if category else "") +
+                         " ORDER BY created_at DESC", (category,) if category else ()).fetchall()
+        for p in rows:
+            p["variants"] = c.execute("SELECT * FROM product_variants WHERE product_id=%s", (p["id"],)).fetchall()
     return {"products": rows}
 
+@app.get("/api/categories")
+def categories():
+    if not DB: return {"categories": []}
+    with conn() as c:
+        return {"categories": c.execute("SELECT * FROM categories ORDER BY kind,name").fetchall()}
+
+# --- admin catalog ---
 @app.get("/api/admin/products")
 def admin_products(req: Request):
     require_admin(req)
     with conn() as c:
-        return {"products": c.execute("SELECT * FROM products ORDER BY created_at DESC").fetchall()}
+        rows = c.execute("SELECT * FROM products ORDER BY created_at DESC").fetchall()
+        for p in rows:
+            p["variants"] = c.execute("SELECT * FROM product_variants WHERE product_id=%s", (p["id"],)).fetchall()
+    return {"products": rows}
 
 @app.post("/api/admin/products")
 async def save_product(req: Request):
-    require_admin(req)
-    b = await req.json()
-    slug = b.get("slug") or "-".join(b["name"].lower().split())
+    require_admin(req); b = await req.json()
+    slug = b.get("slug") or re.sub(r"[^a-z0-9]+", "-", b["name"].lower()).strip("-")
+    status = b.get("status", "published" if b.get("published") else "draft")
     with conn() as c:
         row = c.execute("""INSERT INTO products(name,slug,description,price_cents,product_type,
-          categories,sizes,colors,images,published,printful_product_id)
-          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+          categories,sizes,colors,images,published,status,featured,seo_title,seo_description,printful_product_id)
+          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
           ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,
           price_cents=EXCLUDED.price_cents,product_type=EXCLUDED.product_type,
           categories=EXCLUDED.categories,sizes=EXCLUDED.sizes,colors=EXCLUDED.colors,
-          images=EXCLUDED.images,published=EXCLUDED.published,
-          printful_product_id=EXCLUDED.printful_product_id,updated_at=now()
-          RETURNING *""",
+          images=EXCLUDED.images,published=EXCLUDED.published,status=EXCLUDED.status,
+          featured=EXCLUDED.featured,seo_title=EXCLUDED.seo_title,
+          seo_description=EXCLUDED.seo_description,printful_product_id=EXCLUDED.printful_product_id,
+          updated_at=now() RETURNING *""",
           (b["name"], slug, b.get("description",""), int(b.get("price_cents",0)),
            b.get("product_type",""), b.get("categories",[]), b.get("sizes",[]),
-           b.get("colors",[]), b.get("images",[]), bool(b.get("published")),
+           b.get("colors",[]), b.get("images",[]), status == "published", status,
+           bool(b.get("featured")), b.get("seo_title",""), b.get("seo_description",""),
            b.get("printful_product_id"))).fetchone()
+        for v in b.get("variants", []):
+            mapped = bool(v.get("printful_variant_id"))
+            c.execute("""INSERT INTO product_variants(product_id,size,color,price_cents,available,
+              printful_variant_id,printful_sync_variant_id,print_file_ref,fulfillment_status)
+              VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)
+              ON CONFLICT(product_id,size,color) DO UPDATE SET
+              price_cents=EXCLUDED.price_cents,available=EXCLUDED.available,
+              printful_variant_id=EXCLUDED.printful_variant_id,
+              printful_sync_variant_id=EXCLUDED.printful_sync_variant_id,
+              print_file_ref=EXCLUDED.print_file_ref,
+              fulfillment_status=EXCLUDED.fulfillment_status""",
+              (row["id"], v.get("size",""), v.get("color",""), v.get("price_cents"),
+               v.get("available", True), v.get("printful_variant_id"),
+               v.get("printful_sync_variant_id"), v.get("print_file_ref"),
+               "connected" if mapped else "unmapped"))
+    return {"product": row}
+
+@app.post("/api/admin/products/{pid}/duplicate")
+def duplicate(pid: int, req: Request):
+    require_admin(req)
+    with conn() as c:
+        p = c.execute("SELECT * FROM products WHERE id=%s", (pid,)).fetchone()
+        if not p: raise HTTPException(404)
+        row = c.execute("""INSERT INTO products(name,slug,description,price_cents,product_type,
+          categories,sizes,colors,images,published,status,featured)
+          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,false,'draft',false) RETURNING *""",
+          (p["name"]+" copy", p["slug"]+"-copy-"+secrets.token_hex(3), p["description"],
+           p["price_cents"], p["product_type"], p["categories"], p["sizes"], p["colors"], p["images"])).fetchone()
     return {"product": row}
 
 @app.delete("/api/admin/products/{pid}")
 def delete_product(pid: int, req: Request):
     require_admin(req)
-    with conn() as c:
-        c.execute("DELETE FROM products WHERE id=%s", (pid,))
+    with conn() as c: c.execute("DELETE FROM products WHERE id=%s", (pid,))
     return {"ok": True}
 
+@app.post("/api/admin/categories")
+async def add_category(req: Request):
+    require_admin(req); b = await req.json()
+    with conn() as c:
+        c.execute("INSERT INTO categories(name,kind) VALUES(%s,%s) ON CONFLICT DO NOTHING",
+                  (b["name"], b.get("kind","category")))
+    return {"ok": True}
+
+# --- image upload: R2/S3 if configured, else local (dev) ---
+@app.post("/api/admin/upload")
+async def upload(req: Request, file: UploadFile = File(...)):
+    require_admin(req)
+    if file.content_type not in ("image/jpeg","image/png","image/webp"):
+        raise HTTPException(400, "JPEG/PNG/WebP only")
+    data = await file.read()
+    if len(data) > 8 * 1024 * 1024: raise HTTPException(400, "Max 8MB")
+    name = secrets.token_hex(8) + os.path.splitext(file.filename or "img.jpg")[1].lower()
+    if os.environ.get("R2_BUCKET"):
+        import boto3
+        s3 = boto3.client("s3", endpoint_url=os.environ["R2_ENDPOINT"],
+            aws_access_key_id=os.environ["R2_ACCESS_KEY"],
+            aws_secret_access_key=os.environ["R2_SECRET_KEY"])
+        s3.put_object(Bucket=os.environ["R2_BUCKET"], Key=name, Body=data, ContentType=file.content_type)
+        return {"url": os.environ["R2_PUBLIC_URL"].rstrip("/") + "/" + name}
+    with open(os.path.join(UPLOAD_DIR, name), "wb") as f: f.write(data)
+    return {"url": "/uploads/" + name, "note": "local storage; configure R2 for production"}
+
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
 @app.get("/admin")
-def admin_page():
-    return FileResponse("static/admin.html")
+def admin_page(): return FileResponse("static/admin.html")
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
