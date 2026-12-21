@@ -70,7 +70,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .chip { position: absolute; left: var(--fib-13); bottom: var(--fib-13); font-family: var(--font-display); font-size: var(--fib-21); letter-spacing: .01em; line-height: 1; padding: var(--fib-8) var(--fib-13); background: rgba(16,18,20,.66); backdrop-filter: blur(var(--fib-8)); -webkit-backdrop-filter: blur(var(--fib-8)); border-radius: var(--fib-13); color: var(--cream); }
 
-.controls { position: absolute; right: var(--fib-13); bottom: var(--fib-13); display: flex; align-items: center; gap: var(--fib-3); background: rgba(16,18,20,.66); backdrop-filter: blur(var(--fib-8)); -webkit-backdrop-filter: blur(var(--fib-8)); border-radius: var(--fib-21); padding: var(--fib-3); color: var(--cream); }
+.controls { position: absolute; left: 50%; transform: translateX(-50%); bottom: var(--fib-13); display: flex; align-items: center; gap: var(--fib-3); background: rgba(16,18,20,.66); backdrop-filter: blur(var(--fib-8)); -webkit-backdrop-filter: blur(var(--fib-8)); border-radius: var(--fib-21); padding: var(--fib-3); color: var(--cream); }
 .ctl { width: var(--fib-34); height: var(--fib-34); padding: var(--fib-8); display: grid; place-items: center; background: transparent; border: 0; border-radius: 50%; }
 .ctl:hover { background: rgba(255,255,255,.14); }
 .dots { display: flex; }
