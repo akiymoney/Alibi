@@ -32,7 +32,7 @@ button.ghost{background:none;color:var(--paper);border:1px solid #555;padding:va
 <label>Printful variant IDs per size (size=id, comma separated)</label>
 <input id="pfmap" placeholder="S=4011,M=4012,L=4013">
 <label>Categories &amp; collections</label><div class="cats" id="cats"></div>
-<label>Status</label><select id="status"><option>draft</option><option>published</option><option>archived</option></select>
+<label>Status</label><select id="pstatus"><option>draft</option><option>published</option><option>archived</option></select>
 <label><input id="featured" type="checkbox" style="width:auto"> Featured</label>
 <button>SAVE PRODUCT</button></form>
 <h2>Products</h2><div id="list"></div>
@@ -75,7 +75,7 @@ let editingId=null;
 function editP(id){const p=_products.find(x=>x.id===id);if(!p)return;editingId=id;
  pname.value=p.name;desc.value=p.description||'';price.value=p.price_cents/100;ptype.value=p.product_type||'';
  sizes.value=(p.sizes||[]).join(',');colors.value=(p.colors||[]).join(',');
- status.value=p.status||'draft';featured.checked=!!p.featured;images=p.images||[];drawThumbs();
+ pstatus.value=p.status||'draft';featured.checked=!!p.featured;images=p.images||[];drawThumbs();
  pfmap.value=(p.variants||[]).filter(v=>v.printful_variant_id).map(v=>v.size+(v.color?'/'+v.color:'')+'='+v.printful_variant_id).join(',');
  cats.querySelectorAll('input').forEach(i=>i.checked=(p.categories||[]).includes(i.value));
  scrollTo(0,0);}
@@ -88,7 +88,7 @@ async function save(e){e.preventDefault();
  const body={id:editingId,name:pname.value,description:desc.value,price_cents:Math.round(price.value*100),
   product_type:ptype.value,images,sizes:sizeList,
   colors:colorList,
-  status:status.value,featured:featured.checked,
+  status:pstatus.value,featured:featured.checked,
   variants:sizeList.flatMap(s=>(colorList.length?colorList:['']).map(c=>({size:s,color:c,printful_variant_id:pf[c?s+'/'+c:s]||pf[s]||null}))),
   categories:[...cats.querySelectorAll('input:checked')].map(i=>i.value)};
  const r=await fetch('/api/admin/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
