@@ -1,0 +1,53 @@
+/* ALIBI product page — Fibonacci scale: 3 5 8 13 21 34 55 89 144 233 377 610 987 */
+.product { display: grid; grid-template-columns: 1fr 1fr; gap: var(--fib-34);
+  padding-block: var(--fib-34) var(--fib-55); align-items: start; }
+.product-main { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--fib-8); aspect-ratio: 5 / 8; border-radius: var(--fib-13); overflow: hidden;
+  text-align: center; background-color: var(--color-1);
+  background-image: repeating-linear-gradient(135deg, rgba(16,18,20,.04) 0 var(--fib-3), transparent var(--fib-3) var(--fib-13)); }
+.product-main strong { font-family: var(--font-display); font-weight: 400; font-size: var(--fib-34); }
+.product-main small { font-size: var(--fib-13); text-transform: uppercase; letter-spacing: .08em; opacity: .55; }
+.product-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--fib-13);
+  margin-top: var(--fib-13); }
+.thumb { aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--fib-8); overflow: hidden;
+  background: #fff; cursor: pointer; }
+
+.product-title { font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
+  font-size: clamp(var(--fib-55), 8vw, var(--fib-89)); line-height: .95; text-align: right; }
+.product-desc { margin-top: var(--fib-21); font-size: var(--fib-13); line-height: 1.6;
+  color: rgba(16,18,20,.75); max-width: var(--fib-377); margin-left: auto; text-align: right; }
+.product-spec { margin-top: var(--fib-13); font-size: var(--fib-13); text-align: right;
+  color: rgba(16,18,20,.55); }
+.opt-group { margin-top: var(--fib-21); }
+.opt-label { display: block; font-size: var(--fib-13); text-transform: uppercase;
+  letter-spacing: .13em; color: rgba(16,18,20,.55); margin-bottom: var(--fib-8); text-align: right; }
+.opts { display: flex; gap: var(--fib-8); justify-content: flex-end; flex-wrap: wrap; }
+.opt { min-width: var(--fib-55); height: var(--fib-34); padding-inline: var(--fib-13);
+  background: transparent; border: 1px solid var(--ink); border-radius: var(--fib-5);
+  font-family: var(--font-display); font-size: var(--fib-13); letter-spacing: .05em; cursor: pointer; }
+.opt:hover { background: rgba(16,18,20,.06); }
+.opt.is-active { background: var(--ink); color: var(--cream); }
+.product-price { margin-top: var(--fib-34); font-family: var(--font-display);
+  font-size: var(--fib-55); line-height: 1; text-align: right; }
+.buy-row { display: flex; gap: var(--fib-8); margin-top: var(--fib-21); }
+.fav-btn { width: var(--fib-55); height: var(--fib-55); padding: var(--fib-13);
+  background: transparent; border: 1px solid var(--ink); border-radius: var(--fib-5); cursor: pointer; }
+.fav-btn.is-active { background: var(--color-2); }
+.add-btn { flex: 1; height: var(--fib-55); background: var(--ink); color: var(--cream);
+  border: 0; border-radius: var(--fib-5); font-size: var(--fib-13); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .13em; cursor: pointer; }
+.add-btn:disabled { opacity: .34; cursor: default; }
+.product-note { margin-top: var(--fib-13); font-size: var(--fib-13);
+  color: rgba(16,18,20,.55); text-align: right; }
+
+.related { padding-bottom: var(--fib-55); }
+.related-title { font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
+  font-size: var(--fib-55); line-height: 1; margin-bottom: var(--fib-21); }
+.related-grid { padding-bottom: 0; }
+
+@media (max-width: 610px) {
+  .product { grid-template-columns: 1fr; gap: var(--fib-21); }
+  .product-title, .product-desc, .product-spec, .opt-label, .product-price, .product-note { text-align: left; }
+  .product-desc { margin-left: 0; }
+  .opts { justify-content: flex-start; }
+}
