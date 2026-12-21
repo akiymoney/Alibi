@@ -126,7 +126,7 @@
       var img=document.createElement('img');img.src=images[0];img.alt=p.name;
       img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
       main.replaceChildren(img);
-      el('thumbs').replaceChildren(...images.slice(0,3).map(function(u){
+      el('thumbs').replaceChildren(...images.map(function(u){
         var t=document.createElement('button');t.type='button';t.className='thumb';
         t.setAttribute('aria-label','View image');
         var ti=document.createElement('img');ti.src=u;ti.alt='';
