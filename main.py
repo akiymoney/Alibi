@@ -218,6 +218,14 @@ def delete_product(pid: int, req: Request):
     with conn() as c: c.execute("DELETE FROM products WHERE id=%s", (pid,))
     return {"ok": True}
 
+@app.delete("/api/admin/categories/{name}")
+def delete_category(name: str, req: Request):
+    require_admin(req)
+    with conn() as c:
+        c.execute("DELETE FROM categories WHERE name=%s", (name,))
+        c.execute("UPDATE products SET categories=array_remove(categories,%s)", (name,))
+    return {"ok": True}
+
 @app.post("/api/admin/categories")
 async def add_category(req: Request):
     require_admin(req); b = await req.json()
