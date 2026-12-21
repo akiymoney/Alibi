@@ -56,7 +56,8 @@
 
   var grid=document.getElementById('grid');
   function card(media,metaName,metaRight,href){
-    var a=document.createElement('a');a.className='cat';a.href=href;
+    var a=document.createElement(href?'a':'div');a.className='cat';if(href)a.href=href;
+    else a.setAttribute('aria-label',metaName+' coming soon');
     a.appendChild(media);
     var meta=document.createElement('span');meta.className='cat-meta';
     var n=document.createElement('span');n.textContent=metaName;
@@ -69,7 +70,7 @@
       var s=document.createElement('strong');s.textContent='FILE 00'+(i+1);
       var sm=document.createElement('small');sm.textContent='Image slot';
       m.append(s,sm);
-      grid.appendChild(card(m,name,'Coming soon','#'));
+      grid.appendChild(card(m,name,'Coming soon',null));
     }
     document.getElementById('count').textContent='01 / 06';
   }
