@@ -35,7 +35,13 @@ button.ghost{background:none;color:var(--paper);border:1px solid #555;padding:va
 <label>Status</label><select id="status"><option>draft</option><option>published</option><option>archived</option></select>
 <label><input id="featured" type="checkbox" style="width:auto"> Featured</label>
 <button>SAVE PRODUCT</button></form>
-<h2>Products</h2><div id="list"></div></div></main>
+<h2>Products</h2><div id="list"></div>
+<h2>Media albums (banners &amp; slideshows)</h2>
+<label>Album</label><select id="album"><option>hero</option><option>new-arrivals</option>
+<option>collections</option><option>editorial</option></select>
+<label>Caption</label><input id="caption">
+<label>Upload images</label><input id="mfiles" type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="uploadMedia()">
+<div id="mlist"></div></div></main>
 <script>
 let images=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -85,5 +91,20 @@ async function save(e){e.preventDefault();
   categories:[...cats.querySelectorAll('input:checked')].map(i=>i.value)};
  const r=await fetch('/api/admin/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  msg.textContent=r.ok?'Saved.':'Save failed — is DATABASE_URL set?';load();return false;}
-load().then(ok=>{if(ok)show();});
+async function uploadMedia(){
+ for(const f of mfiles.files){
+  const fd=new FormData();fd.append('file',f);
+  const r=await fetch('/api/admin/upload',{method:'POST',body:fd});
+  if(r.ok){const u=(await r.json()).url;
+   await fetch('/api/admin/media',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({album:album.value,url:u,caption:caption.value})});}}
+ loadMedia();}
+async function loadMedia(){
+ const r=await fetch('/api/admin/media');if(!r.ok)return;
+ const d=await r.json();
+ mlist.innerHTML=d.media.map(m=>'<div class="prod"><img src="'+esc(m.url)+'" style="width:89px;height:89px;object-fit:cover;border-radius:8px"> '
+  +esc(m.album)+' · '+esc(m.caption)
+  +' <button class="ghost" onclick="delMedia('+m.id+')">Delete</button></div>').join('')||'<p>No media yet.</p>';}
+async function delMedia(id){await fetch('/api/admin/media/'+id,{method:'DELETE'});loadMedia();}
+load().then(ok=>{if(ok){show();loadMedia();}});
 </script></body></html>
