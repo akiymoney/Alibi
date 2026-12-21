@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALIBI — Catalog</title>
+  <meta name="theme-color" content="#F2F1ED">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/logo.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Alibi, home"><span class="brand-logo" role="img" aria-label="Alibi"></span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#about">About us</a>
+        <a href="/shop" aria-current="page">Shop</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
+        <a class="icon-btn" href="#cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <h1 class="mega"><span data-fit id="title">CATALOG</span></h1>
+      <p class="catalog-count"><span id="count">01 / 06</span><small id="sub">Unisex</small></p>
+      <section class="catalog" id="grid" aria-label="Products"></section>
+      <footer class="catalog-foot">
+        <strong>ALIBI — NO COMMENT.</strong>
+        <span>Streetwear archive · Case 001 · Houston</span>
+      </footer>
+    </main>
+  </div>
+<script>
+(function(){
+  var CATS={hats:'Hats',tshirts:'T-Shirts',socks:'Socks',hoodies:'Hoodies',art:'Art',accessories:'Accessories'};
+  var slug=(location.pathname.split('/').filter(Boolean).pop()||'').toLowerCase();
+  var name=CATS[slug]||'Catalog';
+  document.title='ALIBI — '+name;
+  document.getElementById('title').textContent=name.toUpperCase();
+  document.getElementById('sub').textContent=name+' · Unisex';
+
+  function fit(){document.querySelectorAll('[data-fit]').forEach(function(el){
+    var parent=el.parentElement,fs=parseFloat(getComputedStyle(parent).fontSize);
+    el.style.fontSize=fs+'px';
+    var w=el.getBoundingClientRect().width,pw=parent.getBoundingClientRect().width;
+    if(w>0)el.style.fontSize=(fs*pw/w)+'px';});}
+  fit();addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);
+
+  var grid=document.getElementById('grid');
+  function card(media,metaName,metaRight,href){
+    var a=document.createElement('a');a.className='cat';a.href=href;
+    a.appendChild(media);
+    var meta=document.createElement('span');meta.className='cat-meta';
+    var n=document.createElement('span');n.textContent=metaName;
+    var r=document.createElement('span');r.className='cat-price';r.textContent=metaRight;
+    meta.append(n,r);a.appendChild(meta);return a;
+  }
+  function placeholders(){
+    for(var i=0;i<6;i++){
+      var m=document.createElement('span');m.className='cat-media ph-'+(i%3+1);
+      var s=document.createElement('strong');s.textContent='FILE 00'+(i+1);
+      var sm=document.createElement('small');sm.textContent='Image slot';
+      m.append(s,sm);
+      grid.appendChild(card(m,name,'Coming soon','#'));
+    }
+    document.getElementById('count').textContent='01 / 06';
+  }
+  fetch('/api/products?category='+encodeURIComponent(name)).then(function(r){return r.json();})
+  .then(function(d){
+    var products=d.products||[];
+    if(!products.length){placeholders();return;}
+    products.forEach(function(p){
+      var m=document.createElement('span');m.className='cat-media';
+      if(p.images&&p.images[0]){
+        var img=document.createElement('img');img.src=p.images[0];img.alt=p.name;
+        img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+        m.appendChild(img);
+      }else{
+        var s=document.createElement('strong');s.textContent='ALIBI';m.appendChild(s);
+      }
+      grid.appendChild(card(m,p.name,'$'+(p.price_cents/100).toFixed(2),'/product/'+p.slug));
+    });
+    document.getElementById('count').textContent=
+      String(products.length).padStart(2,'0')+' / '+String(products.length).padStart(2,'0');
+  }).catch(placeholders);
+})();
+</script>
+</body>
+</html>
