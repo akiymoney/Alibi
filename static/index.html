@@ -115,14 +115,14 @@
   const prev=card.querySelector('[data-prev]'),next=card.querySelector('[data-next]');
   if(prev)prev.onclick=()=>{go(idx-1);restart();};
   if(next)next.onclick=()=>{go(idx+1);restart();};
-  let paused=false;
+  let hover=false,focused=false;const paused=()=>hover||focused;
   function restart(){clearInterval(timer);
-   if(els.length>1&&!paused&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   if(els.length>1&&!paused()&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
     timer=setInterval(()=>go(idx+1),parseInt(card.dataset.interval||'13000'));}
-  card.addEventListener('pointerenter',()=>{paused=true;restart();});
-  card.addEventListener('pointerleave',()=>{paused=false;restart();});
-  card.addEventListener('focusin',()=>{paused=true;restart();});
-  card.addEventListener('focusout',()=>{paused=false;restart();});
+  card.addEventListener('pointerenter',()=>{hover=true;restart();});
+  card.addEventListener('pointerleave',()=>{hover=false;restart();});
+  card.addEventListener('focusin',()=>{focused=true;restart();});
+  card.addEventListener('focusout',e=>{if(!card.contains(e.relatedTarget)){focused=false;restart();}});
   document.addEventListener('visibilitychange',restart);
   if(els.length<=1){[prev,next,dotsEl].forEach(el=>{if(el)el.style.display='none';});}
   go(0);restart();
