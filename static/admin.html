@@ -71,11 +71,12 @@ async function load(){
   +'<button class="ghost" onclick="dupP('+p.id+')">Duplicate</button>'
   +'<button class="ghost" onclick="delP('+p.id+')">Delete</button></div>').join('')||'<p>No products yet.</p>';
  window._products=d.products;return true;}
-function editP(id){const p=_products.find(x=>x.id===id);if(!p)return;
+let editingId=null;
+function editP(id){const p=_products.find(x=>x.id===id);if(!p)return;editingId=id;
  pname.value=p.name;desc.value=p.description||'';price.value=p.price_cents/100;ptype.value=p.product_type||'';
  sizes.value=(p.sizes||[]).join(',');colors.value=(p.colors||[]).join(',');
  status.value=p.status||'draft';featured.checked=!!p.featured;images=p.images||[];drawThumbs();
- pfmap.value=(p.variants||[]).filter(v=>v.printful_variant_id).map(v=>v.size+'='+v.printful_variant_id).join(',');
+ pfmap.value=(p.variants||[]).filter(v=>v.printful_variant_id).map(v=>v.size+(v.color?'/'+v.color:'')+'='+v.printful_variant_id).join(',');
  cats.querySelectorAll('input').forEach(i=>i.checked=(p.categories||[]).includes(i.value));
  scrollTo(0,0);}
 async function dupP(id){await fetch('/api/admin/products/'+id+'/duplicate',{method:'POST'});load();}
@@ -83,14 +84,15 @@ async function delP(id){if(confirm('Delete this product?')){await fetch('/api/ad
 async function save(e){e.preventDefault();
  const pf={};pfmap.value.split(',').forEach(s=>{const[k,v]=s.split('=');if(k&&v)pf[k.trim()]=v.trim();});
  const sizeList=sizes.value.split(',').map(s=>s.trim()).filter(Boolean);
- const body={name:pname.value,description:desc.value,price_cents:Math.round(price.value*100),
+ const colorList=colors.value.split(',').map(s=>s.trim()).filter(Boolean);
+ const body={id:editingId,name:pname.value,description:desc.value,price_cents:Math.round(price.value*100),
   product_type:ptype.value,images,sizes:sizeList,
-  colors:colors.value.split(',').map(s=>s.trim()).filter(Boolean),
+  colors:colorList,
   status:status.value,featured:featured.checked,
-  variants:sizeList.map(s=>({size:s,printful_variant_id:pf[s]||null})),
+  variants:sizeList.flatMap(s=>(colorList.length?colorList:['']).map(c=>({size:s,color:c,printful_variant_id:pf[c?s+'/'+c:s]||pf[s]||null}))),
   categories:[...cats.querySelectorAll('input:checked')].map(i=>i.value)};
  const r=await fetch('/api/admin/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- msg.textContent=r.ok?'Saved.':'Save failed — is DATABASE_URL set?';load();return false;}
+ if(r.ok){editingId=null;msg.textContent='Saved.';}else msg.textContent='Save failed — is DATABASE_URL set?';load();return false;}
 async function uploadMedia(){
  for(const f of mfiles.files){
   const fd=new FormData();fd.append('file',f);
