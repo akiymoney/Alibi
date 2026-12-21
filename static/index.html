@@ -37,7 +37,7 @@
       <section class="bento" aria-label="Featured">
 
         <!-- TALL SLIDESHOW. Swap each .ph for an <img> when content is specified. -->
-        <article class="card tall" data-album="new-arrivals" data-interval="8000" role="group" aria-roledescription="carousel" aria-label="New arrivals">
+        <article class="card tall" data-album="new-arrivals" data-interval="13000" role="group" aria-roledescription="carousel" aria-label="New arrivals">
           <div class="slides">
             <div class="slide is-active"><div class="ph ph-1"><strong>FILE 001</strong><small>Image slot · tall · content TBD</small></div></div>
             <div class="slide"><div class="ph ph-2"><strong>FILE 002</strong><small>Image slot · tall · content TBD</small></div></div>
@@ -55,7 +55,7 @@
         </article>
 
         <!-- WIDE SLIDESHOW -->
-        <article class="card wide" data-album="collections" data-interval="6500" role="group" aria-roledescription="carousel" aria-label="Collections">
+        <article class="card wide" data-album="collections" data-interval="13000" role="group" aria-roledescription="carousel" aria-label="Collections">
           <div class="slides">
             <div class="slide is-active" data-caption="#COLLECTION_001"><div class="ph ph-3"><strong>COLLECTION 001</strong><small>Image slot · wide · content TBD</small></div></div>
             <div class="slide" data-caption="#THE_ALIBI_FILES"><div class="ph ph-1"><strong>THE ALIBI FILES</strong><small>Image slot · wide · content TBD</small></div></div>
@@ -108,24 +108,36 @@
   const els=[...slidesEl.querySelectorAll('.slide')];
   const dotsEl=card.querySelector('.dots');
   let idx=0,timer=null;
-  function go(n){els[idx].classList.remove('is-active');
-   idx=(n+els.length)%els.length;els[idx].classList.add('is-active');
-   if(dotsEl)[...dotsEl.children].forEach((d,i)=>d.classList.toggle('is-active',i===idx));}
+  function go(n){idx=(n+els.length)%els.length;
+   els.forEach((el,i)=>{el.classList.toggle('is-active',i===idx);
+    el.setAttribute('aria-hidden',String(i!==idx));});
+   if(dotsEl)[...dotsEl.children].forEach((d,i)=>{d.classList.toggle('is-active',i===idx);
+    if(i===idx)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});}
   if(dotsEl){dotsEl.replaceChildren(...els.map((_,i)=>{
    const b=document.createElement('button');b.className='dot'+(i===0?' is-active':'');
    b.setAttribute('aria-label','Slide '+(i+1));b.onclick=()=>{go(i);restart();};return b;}));}
   const prev=card.querySelector('[data-prev]'),next=card.querySelector('[data-next]');
   if(prev)prev.onclick=()=>{go(idx-1);restart();};
   if(next)next.onclick=()=>{go(idx+1);restart();};
+  let paused=false;
   function restart(){clearInterval(timer);
-   if(els.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    timer=setInterval(()=>{if(!document.hidden)go(idx+1);},parseInt(card.dataset.interval||'8000'));}
-  restart();
+   if(els.length>1&&!paused&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    timer=setInterval(()=>go(idx+1),parseInt(card.dataset.interval||'13000'));}
+  card.addEventListener('pointerenter',()=>{paused=true;restart();});
+  card.addEventListener('pointerleave',()=>{paused=false;restart();});
+  card.addEventListener('focusin',()=>{paused=true;restart();});
+  card.addEventListener('focusout',()=>{paused=false;restart();});
+  document.addEventListener('visibilitychange',restart);
+  if(els.length<=1){[prev,next,dotsEl].forEach(el=>{if(el)el.style.display='none';});}
+  go(0);restart();
  }
  try{
   const media=(await (await fetch('/api/media')).json()).media||[];
   document.querySelectorAll('[data-album]').forEach(card=>
    initCard(card,media.filter(m=>m.album===card.dataset.album)));
+ }catch(e){console.error(e);
+  document.querySelectorAll('[data-album]').forEach(card=>initCard(card,[]));}
+ try{
   const products=(await (await fetch('/api/products')).json()).products||[];
   if(products.length){
    const sec=document.createElement('section');
