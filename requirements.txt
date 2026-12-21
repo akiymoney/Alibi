@@ -1,3 +1,5 @@
 fastapi
 uvicorn
 psycopg[binary]
+python-multipart
+boto3
