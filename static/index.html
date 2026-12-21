@@ -37,7 +37,7 @@
       <section class="bento" aria-label="Featured">
 
         <!-- TALL SLIDESHOW. Swap each .ph for an <img> when content is specified. -->
-        <article class="card tall" data-album="new-arrivals" data-slideshow data-interval="8000" role="group" aria-roledescription="carousel" aria-label="New arrivals">
+        <article class="card tall" data-album="new-arrivals" data-interval="8000" role="group" aria-roledescription="carousel" aria-label="New arrivals">
           <div class="slides">
             <div class="slide is-active"><div class="ph ph-1"><strong>FILE 001</strong><small>Image slot · tall · content TBD</small></div></div>
             <div class="slide"><div class="ph ph-2"><strong>FILE 002</strong><small>Image slot · tall · content TBD</small></div></div>
@@ -55,7 +55,7 @@
         </article>
 
         <!-- WIDE SLIDESHOW -->
-        <article class="card wide" data-album="collections" data-slideshow data-interval="6500" role="group" aria-roledescription="carousel" aria-label="Collections">
+        <article class="card wide" data-album="collections" data-interval="6500" role="group" aria-roledescription="carousel" aria-label="Collections">
           <div class="slides">
             <div class="slide is-active" data-caption="#COLLECTION_001"><div class="ph ph-3"><strong>COLLECTION 001</strong><small>Image slot · wide · content TBD</small></div></div>
             <div class="slide" data-caption="#THE_ALIBI_FILES"><div class="ph ph-1"><strong>THE ALIBI FILES</strong><small>Image slot · wide · content TBD</small></div></div>
@@ -92,28 +92,54 @@
   </div>
   <script src="js/main.js" defer></script>
 <script>
-// Phase B: homepage slideshows + products from Neon via API
+// Single slideshow controller: media loads first, then controls/dots/autoplay
+// initialize from actual slides. Shop grid via safe DOM construction.
 (async()=>{
+ const esc=s=>String(s??'');
+ function initCard(card,items){
+  const slidesEl=card.querySelector('.slides');
+  if(items.length){
+   slidesEl.replaceChildren(...items.map((m,i)=>{
+    const d=document.createElement('div');d.className='slide'+(i===0?' is-active':'');
+    const img=document.createElement('img');img.src=m.url;img.alt=esc(m.caption);
+    img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+    d.appendChild(img);return d;}));
+  }
+  const els=[...slidesEl.querySelectorAll('.slide')];
+  const dotsEl=card.querySelector('.dots');
+  let idx=0,timer=null;
+  function go(n){els[idx].classList.remove('is-active');
+   idx=(n+els.length)%els.length;els[idx].classList.add('is-active');
+   if(dotsEl)[...dotsEl.children].forEach((d,i)=>d.classList.toggle('is-active',i===idx));}
+  if(dotsEl){dotsEl.replaceChildren(...els.map((_,i)=>{
+   const b=document.createElement('button');b.className='dot'+(i===0?' is-active':'');
+   b.setAttribute('aria-label','Slide '+(i+1));b.onclick=()=>{go(i);restart();};return b;}));}
+  const prev=card.querySelector('[data-prev]'),next=card.querySelector('[data-next]');
+  if(prev)prev.onclick=()=>{go(idx-1);restart();};
+  if(next)next.onclick=()=>{go(idx+1);restart();};
+  function restart(){clearInterval(timer);
+   if(els.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    timer=setInterval(()=>{if(!document.hidden)go(idx+1);},parseInt(card.dataset.interval||'8000'));}
+  restart();
+ }
  try{
   const media=(await (await fetch('/api/media')).json()).media||[];
-  document.querySelectorAll('[data-album]').forEach(card=>{
-   const items=media.filter(m=>m.album===card.dataset.album);
-   if(!items.length)return;
-   const slides=card.querySelector('.slides');
-   slides.innerHTML=items.map((m,i)=>'<div class="slide'+(i===0?' is-active':'')+'"><img src="'+m.url+'" alt="'+(m.caption||'')+'" style="width:100%;height:100%;object-fit:cover;display:block"></div>').join('');
-   // restart slideshow cycle
-   let idx=0;const els=slides.querySelectorAll('.slide');
-   if(els.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(()=>{els[idx].classList.remove('is-active');idx=(idx+1)%els.length;els[idx].classList.add('is-active');},
-     parseInt(card.dataset.interval||'8000'));
-  });
+  document.querySelectorAll('[data-album]').forEach(card=>
+   initCard(card,media.filter(m=>m.album===card.dataset.album)));
   const products=(await (await fetch('/api/products')).json()).products||[];
   if(products.length){
    const sec=document.createElement('section');
-   sec.innerHTML='<h2 style="letter-spacing:.13em">SHOP</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:13px">'
-    +products.map(p=>'<article>'+(p.images&&p.images[0]?'<img src="'+p.images[0]+'" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:13px">':'')
-     +'<h3>'+p.name+'</h3><p>$'+(p.price_cents/100).toFixed(2)+'</p></article>').join('')+'</div>';
-   document.querySelector('main').appendChild(sec);
+   const h=document.createElement('h2');h.textContent='SHOP';h.style.letterSpacing='.13em';sec.appendChild(h);
+   const grid=document.createElement('div');
+   grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:13px';
+   products.forEach(p=>{
+    const a=document.createElement('article');
+    if(p.images&&p.images[0]){const img=document.createElement('img');img.src=p.images[0];img.alt=p.name;
+     img.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;border-radius:13px';a.appendChild(img);}
+    const t=document.createElement('h3');t.textContent=p.name;a.appendChild(t);
+    const pr=document.createElement('p');pr.textContent='$'+(p.price_cents/100).toFixed(2);a.appendChild(pr);
+    grid.appendChild(a);});
+   sec.appendChild(grid);document.querySelector('main').appendChild(sec);
   }
  }catch(e){console.error(e);}
 })();
