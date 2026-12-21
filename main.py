@@ -110,11 +110,15 @@ def healthz():
 def products(category: str = ""):
     if not DB: return {"products": [], "note": "DATABASE_URL not set"}
     with conn() as c:
-        q = "SELECT * FROM products WHERE published AND status='published'"
+        q = """SELECT id,name,slug,description,price_cents,product_type,categories,
+               sizes,colors,images,featured FROM products
+               WHERE published AND status='published'"""
         rows = c.execute(q + (" AND %s = ANY(categories)" if category else "") +
                          " ORDER BY created_at DESC", (category,) if category else ()).fetchall()
         for p in rows:
-            p["variants"] = c.execute("SELECT * FROM product_variants WHERE product_id=%s", (p["id"],)).fetchall()
+            p["variants"] = c.execute(
+                "SELECT id,size,color,price_cents,available FROM product_variants WHERE product_id=%s",
+                (p["id"],)).fetchall()
     return {"products": rows}
 
 @app.get("/api/categories")
@@ -154,6 +158,12 @@ async def save_product(req: Request):
            b.get("colors",[]), b.get("images",[]), status == "published", status,
            bool(b.get("featured")), b.get("seo_title",""), b.get("seo_description",""),
            b.get("printful_product_id"))).fetchone()
+        keep = [(v.get("size",""), v.get("color","")) for v in b.get("variants", [])]
+        existing = c.execute("SELECT size,color FROM product_variants WHERE product_id=%s", (row["id"],)).fetchall()
+        for e in existing:
+            if (e["size"], e["color"]) not in keep:
+                c.execute("DELETE FROM product_variants WHERE product_id=%s AND size=%s AND color=%s",
+                          (row["id"], e["size"], e["color"]))
         for v in b.get("variants", []):
             mapped = bool(v.get("printful_variant_id"))
             c.execute("""INSERT INTO product_variants(product_id,size,color,price_cents,available,
@@ -182,6 +192,11 @@ def duplicate(pid: int, req: Request):
           VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,false,'draft',false) RETURNING *""",
           (p["name"]+" copy", p["slug"]+"-copy-"+secrets.token_hex(3), p["description"],
            p["price_cents"], p["product_type"], p["categories"], p["sizes"], p["colors"], p["images"])).fetchone()
+        c.execute("""INSERT INTO product_variants(product_id,size,color,price_cents,available,
+          printful_variant_id,printful_sync_variant_id,print_file_ref,fulfillment_status)
+          SELECT %s,size,color,price_cents,available,printful_variant_id,
+          printful_sync_variant_id,print_file_ref,fulfillment_status
+          FROM product_variants WHERE product_id=%s""", (row["id"], pid))
     return {"product": row}
 
 @app.delete("/api/admin/products/{pid}")
