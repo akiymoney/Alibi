@@ -279,4 +279,7 @@ app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 @app.get("/admin")
 def admin_page(): return FileResponse("static/admin.html")
 
+@app.get("/shop")
+def shop_page(): return FileResponse("static/shop.html")
+
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
