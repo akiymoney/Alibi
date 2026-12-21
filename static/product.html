@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALIBI — Product</title>
+  <meta name="theme-color" content="#F2F1ED">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/logo.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/shop.css">
+  <link rel="stylesheet" href="/css/product.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Alibi, home"><span class="brand-logo" role="img" aria-label="Alibi"></span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#about">About us</a>
+        <a href="/shop" aria-current="page">Shop</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="tools">
+        <button class="icon-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
+        <a class="icon-btn" href="#cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="product" id="product" aria-live="polite">
+        <div class="product-media">
+          <div class="product-main ph-1" id="main-media"><strong>FILE 001</strong><small>Image slot</small></div>
+          <div class="product-thumbs" id="thumbs"></div>
+        </div>
+        <div class="product-info">
+          <h1 class="product-title" id="title">PRODUCT</h1>
+          <p class="product-desc" id="desc">No comment.</p>
+          <p class="product-spec" id="spec"></p>
+          <div class="opt-group" id="colors-group" hidden>
+            <span class="opt-label">Color</span>
+            <div class="opts" id="colors"></div>
+          </div>
+          <div class="opt-group" id="sizes-group" hidden>
+            <span class="opt-label">Size</span>
+            <div class="opts" id="sizes"></div>
+          </div>
+          <p class="product-price" id="price"></p>
+          <div class="buy-row">
+            <button class="fav-btn" type="button" aria-label="Save to favorites" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.5-9 9-9 9z"/></svg>
+            </button>
+            <button class="add-btn" type="button" id="add">Add to cart</button>
+          </div>
+          <p class="product-note" id="note">Checkout opens soon. No comment.</p>
+        </div>
+      </section>
+
+      <section class="related" id="related" hidden>
+        <h2 class="related-title">Related products</h2>
+        <div class="catalog related-grid" id="related-grid"></div>
+      </section>
+
+      <footer class="catalog-foot">
+        <strong>ALIBI — NO COMMENT.</strong>
+        <span>Streetwear archive · Case 001 · Houston</span>
+      </footer>
+    </main>
+  </div>
+<script>
+(function(){
+  var slug=(location.pathname.split('/').filter(Boolean).pop()||'');
+  var state={color:null,size:null,product:null};
+  function el(id){return document.getElementById(id);}
+  function money(c){return '$'+(c/100).toFixed(2);}
+
+  function renderOptions(container,values,key){
+    container.replaceChildren(...values.map(function(v){
+      var b=document.createElement('button');b.type='button';b.className='opt';b.textContent=v;
+      b.setAttribute('aria-pressed',state[key]===v?'true':'false');
+      if(state[key]===v)b.classList.add('is-active');
+      b.onclick=function(){state[key]=v;renderOptions(container,values,key);updatePrice();};
+      return b;
+    }));
+  }
+  function variant(){
+    var vs=(state.product&&state.product.variants)||[];
+    return vs.find(function(v){
+      return (!state.size||v.size===state.size)&&(!state.color||v.color===state.color);
+    })||null;
+  }
+  function updatePrice(){
+    var v=variant(),p=state.product;
+    var cents=(v&&v.price_cents!=null)?v.price_cents:p.price_cents;
+    el('price').textContent=money(cents);
+    var avail=!v||v.available!==false;
+    el('add').disabled=!avail;
+    el('add').textContent=avail?'Add to cart':'Sold out';
+  }
+  function relatedCard(p){
+    var a=document.createElement('a');a.className='cat';a.href='/product/'+p.slug;
+    var m=document.createElement('span');m.className='cat-media';
+    if(p.images&&p.images[0]){var img=document.createElement('img');img.src=p.images[0];img.alt=p.name;
+      img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';m.appendChild(img);}
+    else{var s=document.createElement('strong');s.textContent='ALIBI';m.appendChild(s);}
+    var meta=document.createElement('span');meta.className='cat-meta';
+    var n=document.createElement('span');n.textContent=p.name;
+    var r=document.createElement('span');r.className='cat-price';r.textContent=money(p.price_cents);
+    meta.append(n,r);a.append(m,meta);return a;
+  }
+  function render(p){
+    state.product=p;
+    document.title='ALIBI — '+p.name;
+    el('title').textContent=p.name.toUpperCase();
+    el('desc').textContent=p.description||'No comment.';
+    var spec=[];
+    if(p.colors&&p.colors.length)spec.push('Color: '+p.colors.join(' / '));
+    spec.push('SKU: ALB-'+String(p.id).padStart(3,'0'));
+    if(p.product_type)spec.push(p.product_type);
+    el('spec').textContent=spec.join('   ');
+    var images=p.images||[];
+    if(images.length){
+      var main=el('main-media');main.classList.remove('ph-1');
+      var img=document.createElement('img');img.src=images[0];img.alt=p.name;
+      img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+      main.replaceChildren(img);
+      el('thumbs').replaceChildren(...images.slice(0,3).map(function(u){
+        var t=document.createElement('button');t.type='button';t.className='thumb';
+        t.setAttribute('aria-label','View image');
+        var ti=document.createElement('img');ti.src=u;ti.alt='';
+        ti.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+        t.appendChild(ti);t.onclick=function(){img.src=u;};return t;
+      }));
+    }
+    var colors=p.colors||[],sizes=p.sizes||[];
+    if(colors.length){state.color=colors[0];el('colors-group').hidden=false;renderOptions(el('colors'),colors,'color');}
+    if(sizes.length){state.size=sizes[Math.min(1,sizes.length-1)];el('sizes-group').hidden=false;renderOptions(el('sizes'),sizes,'size');}
+    updatePrice();
+    var cats=p.categories||[];
+    if(cats.length){
+      fetch('/api/products?category='+encodeURIComponent(cats[0])).then(function(r){return r.json();})
+      .then(function(d){
+        var rel=(d.products||[]).filter(function(x){return x.slug!==p.slug;}).slice(0,3);
+        if(!rel.length)return;
+        el('related').hidden=false;
+        el('related-grid').replaceChildren(...rel.map(relatedCard));
+      }).catch(function(){});
+    }
+  }
+  el('add').onclick=function(){
+    el('note').textContent='Cart opens with checkout soon. Your selection is noted: '+
+      [state.color,state.size].filter(Boolean).join(' / ')+'. No comment.';
+  };
+  document.querySelector('.fav-btn').onclick=function(){
+    var on=this.getAttribute('aria-pressed')==='true';
+    this.setAttribute('aria-pressed',String(!on));this.classList.toggle('is-active',!on);
+  };
+  fetch('/api/products').then(function(r){return r.json();}).then(function(d){
+    var p=(d.products||[]).find(function(x){return x.slug===slug;});
+    if(p)render(p);
+    else{el('title').textContent='COMING SOON';el('price').textContent='';el('add').disabled=true;}
+  }).catch(function(){el('title').textContent='COMING SOON';});
+})();
+</script>
+</body>
+</html>
