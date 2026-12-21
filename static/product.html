@@ -149,9 +149,25 @@
       }).catch(function(){});
     }
   }
+  function cart(){try{return JSON.parse(localStorage.getItem('alibi_cart')||'[]');}catch(e){return[];}}
+  function saveCart(c){localStorage.setItem('alibi_cart',JSON.stringify(c));
+    var n=c.reduce(function(s,i){return s+i.quantity;},0);
+    var bag=document.querySelector('[aria-label="Shopping bag"]');
+    if(bag)bag.setAttribute('aria-label','Shopping bag, '+n+' item'+(n===1?'':'s'));}
+  saveCart(cart());
   el('add').onclick=function(){
-    el('note').textContent='Cart opens with checkout soon. Your selection is noted: '+
-      [state.color,state.size].filter(Boolean).join(' / ')+'. No comment.';
+    var p=state.product,v=variant();if(!p||(v&&v.available===false))return;
+    var c=cart();
+    var line=c.find(function(i){return i.slug===p.slug&&i.size===state.size&&i.color===state.color;});
+    if(line)line.quantity++;
+    else c.push({id:p.id,slug:p.slug,name:p.name,image:(p.images||[])[0]||null,
+      size:state.size,color:state.color,
+      unit_price_cents:(v&&v.price_cents!=null)?v.price_cents:p.price_cents,quantity:1});
+    saveCart(c);
+    var n=c.reduce(function(s,i){return s+i.quantity;},0);
+    el('note').textContent='Added to bag ('+n+' item'+(n===1?'':'s')+'): '+p.name+
+      (state.color||state.size?' — '+[state.color,state.size].filter(Boolean).join(' / '):'')+
+      '. Checkout opens soon. No comment.';
   };
   document.querySelector('.fav-btn').onclick=function(){
     var on=this.getAttribute('aria-pressed')==='true';
@@ -160,8 +176,8 @@
   fetch('/api/products').then(function(r){return r.json();}).then(function(d){
     var p=(d.products||[]).find(function(x){return x.slug===slug;});
     if(p)render(p);
-    else{el('title').textContent='COMING SOON';el('price').textContent='';el('add').disabled=true;}
-  }).catch(function(){el('title').textContent='COMING SOON';});
+    else{el('title').textContent='NOT FOUND';el('desc').textContent='This file does not exist. Yet.';el('price').textContent='';el('add').disabled=true;el('add').textContent='Unavailable';}
+  }).catch(function(){el('title').textContent='NOT FOUND';el('add').disabled=true;});
 })();
 </script>
 </body>
