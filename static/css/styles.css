@@ -5,9 +5,9 @@
   --fib-3: 3px; --fib-5: 5px; --fib-8: 8px; --fib-13: 13px; --fib-21: 21px; --fib-34: 34px;
   --fib-55: 55px; --fib-89: 89px; --fib-144: 144px; --fib-233: 233px; --fib-377: 377px; --fib-987: 987px;
 
-  --paper: #F2F1ED; --ink: #101214; --cream: #F4F1EA;
+  --color-1:#A2ACFF;--color-2:#FFC7A2;--color-3:#DAFFA2;--paper:#F2F1ED; --ink: #101214; --cream: #F4F1EA;
   --muted: rgba(244, 241, 234, .62);
-  --accent: #F2C230; --accent-deep: #D9A81A;   /* single accent: change here only */
+  --accent:var(--color-1); --accent-deep: #D9A81A;   /* single accent: change here only */
 
   --gap: var(--fib-13);
   --radius: var(--fib-21);
