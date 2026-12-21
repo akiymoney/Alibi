@@ -63,7 +63,7 @@ def migrate():
             if name not in done:
                 c.execute(sql); c.execute("INSERT INTO schema_migrations(name) VALUES(%s)", (name,))
                 print("migration", name)
-        for cat in ["T-shirts","Hoodies","Headwear","Accessories"]:
+        for cat in ["Hats","T-Shirts","Socks","Hoodies","Art","Accessories"]:
             c.execute("INSERT INTO categories(name,kind) VALUES(%s,'category') ON CONFLICT DO NOTHING", (cat,))
         for col in ["New arrivals","Best sellers","Collection 001"]:
             c.execute("INSERT INTO categories(name,kind) VALUES(%s,'collection') ON CONFLICT DO NOTHING", (col,))
@@ -281,5 +281,11 @@ def admin_page(): return FileResponse("static/admin.html")
 
 @app.get("/shop")
 def shop_page(): return FileResponse("static/shop.html")
+
+@app.get("/shop/{category}")
+def category_page(category: str):
+    if category not in {"hats","tshirts","socks","hoodies","art","accessories"}:
+        raise HTTPException(404)
+    return FileResponse("static/category.html")
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
