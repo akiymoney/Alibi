@@ -7,7 +7,7 @@
 
   --color-1:#A2ACFF;--color-2:#FFC7A2;--color-3:#DAFFA2;--paper:#F2F1ED; --ink: #101214; --cream: #F4F1EA;
   --muted: rgba(244, 241, 234, .62);
-  --accent:var(--color-1); --accent-deep: #D9A81A;   /* single accent: change here only */
+  --accent:var(--color-1); --accent-deep:var(--color-2);   /* single accent: change here only */
 
   --gap: var(--fib-13);
   --radius: var(--fib-21);
