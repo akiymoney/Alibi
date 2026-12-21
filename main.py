@@ -282,6 +282,9 @@ def admin_page(): return FileResponse("static/admin.html")
 @app.get("/shop")
 def shop_page(): return FileResponse("static/shop.html")
 
+@app.get("/product/{slug}")
+def product_page(slug: str): return FileResponse("static/product.html")
+
 @app.get("/shop/{category}")
 def category_page(category: str):
     if category not in {"hats","tshirts","socks","hoodies","art","accessories"}:
