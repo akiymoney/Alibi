@@ -114,10 +114,10 @@ def products(category: str = ""):
                sizes,colors,images,featured FROM products
                WHERE published AND status='published'"""
         rows = c.execute(q + (" AND %s = ANY(categories)" if category else "") +
-                         " ORDER BY created_at DESC", (category,) if category else ()).fetchall()
+                     " ORDER BY created_at DESC", (category,) if category else ()).fetchall()
         for p in rows:
             p["variants"] = c.execute(
-                "SELECT id,size,color,price_cents,available FROM product_variants WHERE product_id=%s",
+            "SELECT id,size,color,price_cents,available FROM product_variants WHERE product_id=%s",
                 (p["id"],)).fetchall()
     return {"products": rows}
 
@@ -143,21 +143,34 @@ async def save_product(req: Request):
     slug = b.get("slug") or re.sub(r"[^a-z0-9]+", "-", b["name"].lower()).strip("-")
     status = b.get("status", "published" if b.get("published") else "draft")
     with conn() as c:
-        row = c.execute("""INSERT INTO products(name,slug,description,price_cents,product_type,
-          categories,sizes,colors,images,published,status,featured,seo_title,seo_description,printful_product_id)
-          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-          ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,
-          price_cents=EXCLUDED.price_cents,product_type=EXCLUDED.product_type,
-          categories=EXCLUDED.categories,sizes=EXCLUDED.sizes,colors=EXCLUDED.colors,
-          images=EXCLUDED.images,published=EXCLUDED.published,status=EXCLUDED.status,
-          featured=EXCLUDED.featured,seo_title=EXCLUDED.seo_title,
-          seo_description=EXCLUDED.seo_description,printful_product_id=EXCLUDED.printful_product_id,
-          updated_at=now() RETURNING *""",
-          (b["name"], slug, b.get("description",""), int(b.get("price_cents",0)),
-           b.get("product_type",""), b.get("categories",[]), b.get("sizes",[]),
-           b.get("colors",[]), b.get("images",[]), status == "published", status,
-           bool(b.get("featured")), b.get("seo_title",""), b.get("seo_description",""),
-           b.get("printful_product_id"))).fetchone()
+        if b.get("id"):
+            row = c.execute("""UPDATE products SET name=%s,description=%s,price_cents=%s,product_type=%s,
+              categories=%s,sizes=%s,colors=%s,images=%s,published=%s,status=%s,featured=%s,
+              seo_title=%s,seo_description=%s,printful_product_id=%s,updated_at=now()
+              WHERE id=%s RETURNING *""",
+              (b["name"], b.get("description",""), int(b.get("price_cents",0)),
+               b.get("product_type",""), b.get("categories",[]), b.get("sizes",[]),
+               b.get("colors",[]), b.get("images",[]), status == "published", status,
+               bool(b.get("featured")), b.get("seo_title",""), b.get("seo_description",""),
+               b.get("printful_product_id"), b["id"])).fetchone()
+            if not row:
+                raise HTTPException(404, "product not found")
+        else:
+            row = c.execute("""INSERT INTO products(name,slug,description,price_cents,product_type,
+              categories,sizes,colors,images,published,status,featured,seo_title,seo_description,printful_product_id)
+              VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+              ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,
+              price_cents=EXCLUDED.price_cents,product_type=EXCLUDED.product_type,
+              categories=EXCLUDED.categories,sizes=EXCLUDED.sizes,colors=EXCLUDED.colors,
+              images=EXCLUDED.images,published=EXCLUDED.published,status=EXCLUDED.status,
+              featured=EXCLUDED.featured,seo_title=EXCLUDED.seo_title,
+              seo_description=EXCLUDED.seo_description,printful_product_id=EXCLUDED.printful_product_id,
+              updated_at=now() RETURNING *""",
+              (b["name"], slug, b.get("description",""), int(b.get("price_cents",0)),
+               b.get("product_type",""), b.get("categories",[]), b.get("sizes",[]),
+               b.get("colors",[]), b.get("images",[]), status == "published", status,
+               bool(b.get("featured")), b.get("seo_title",""), b.get("seo_description",""),
+               b.get("printful_product_id"))).fetchone()
         keep = [(v.get("size",""), v.get("color","")) for v in b.get("variants", [])]
         existing = c.execute("SELECT size,color FROM product_variants WHERE product_id=%s", (row["id"],)).fetchall()
         for e in existing:
@@ -188,16 +201,16 @@ def duplicate(pid: int, req: Request):
         p = c.execute("SELECT * FROM products WHERE id=%s", (pid,)).fetchone()
         if not p: raise HTTPException(404)
         row = c.execute("""INSERT INTO products(name,slug,description,price_cents,product_type,
-          categories,sizes,colors,images,published,status,featured)
-          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,false,'draft',false) RETURNING *""",
-          (p["name"]+" copy", p["slug"]+"-copy-"+secrets.token_hex(3), p["description"],
-           p["price_cents"], p["product_type"], p["categories"], p["sizes"], p["colors"], p["images"])).fetchone()
+              categories,sizes,colors,images,published,status,featured)
+              VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,false,'draft',false) RETURNING *""",
+              (p["name"]+" copy", p["slug"]+"-copy-"+secrets.token_hex(3), p["description"],
+               p["price_cents"], p["product_type"], p["categories"], p["sizes"], p["colors"], p["images"])).fetchone()
         c.execute("""INSERT INTO product_variants(product_id,size,color,price_cents,available,
-          printful_variant_id,printful_sync_variant_id,print_file_ref,fulfillment_status)
-          SELECT %s,size,color,price_cents,available,printful_variant_id,
-          printful_sync_variant_id,print_file_ref,fulfillment_status
-          FROM product_variants WHERE product_id=%s""", (row["id"], pid))
-    return {"product": row}
+              printful_variant_id,printful_sync_variant_id,print_file_ref,fulfillment_status)
+              SELECT %s,size,color,price_cents,available,printful_variant_id,
+              printful_sync_variant_id,print_file_ref,fulfillment_status
+              FROM product_variants WHERE product_id=%s""", (row["id"], pid))
+        return {"product": row}
 
 @app.delete("/api/admin/products/{pid}")
 def delete_product(pid: int, req: Request):
