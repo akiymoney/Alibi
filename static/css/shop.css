@@ -1,0 +1,39 @@
+/* ALIBI catalog page — Fibonacci scale throughout: 3 5 8 13 21 34 55 89 144 233 377 610 987 */
+.catalog-count { display: flex; flex-direction: column; align-items: center; gap: var(--fib-3);
+  margin-block: var(--fib-21) var(--fib-34); text-align: center; }
+.catalog-count span { font-family: var(--font-display); font-size: var(--fib-34); line-height: 1; }
+.catalog-count small { font-size: var(--fib-13); text-transform: uppercase; letter-spacing: .13em;
+  color: rgba(16,18,20,.55); }
+
+.catalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--fib-13);
+  padding-bottom: var(--fib-55); }
+.cat { display: block; background: #fff; border-radius: var(--fib-13); overflow: hidden;
+  transition: transform .34s ease; }
+.cat:hover { transform: translateY(calc(var(--fib-3) * -1)); }
+.cat-media { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--fib-8); aspect-ratio: 1; text-align: center; color: var(--ink);
+  background-image: repeating-linear-gradient(135deg, rgba(16,18,20,.04) 0 var(--fib-3), transparent var(--fib-3) var(--fib-13)); }
+.cat-media strong { font-family: var(--font-display); font-weight: 400; font-size: var(--fib-21);
+  letter-spacing: .02em; }
+.cat-media small { font-size: var(--fib-13); text-transform: uppercase; letter-spacing: .08em; opacity: .55; }
+.cat-media.ph-1 { background-color: var(--color-1); }
+.cat-media.ph-2 { background-color: var(--color-2); }
+.cat-media.ph-3 { background-color: var(--color-3); }
+.cat-meta { display: flex; justify-content: space-between; align-items: baseline; gap: var(--fib-13);
+  padding: var(--fib-13); font-size: var(--fib-13); text-transform: uppercase; letter-spacing: .05em; }
+.cat-price { color: rgba(16,18,20,.55); white-space: nowrap; }
+
+.catalog-foot { display: flex; flex-direction: column; align-items: center; gap: var(--fib-5);
+  padding-block: var(--fib-34) var(--fib-55); border-top: var(--fib-3) solid rgba(16,18,20,.28);
+  text-align: center; }
+.catalog-foot strong { font-family: var(--font-display); font-weight: 400; font-size: var(--fib-21);
+  letter-spacing: .05em; }
+.catalog-foot span { font-size: var(--fib-13); text-transform: uppercase; letter-spacing: .13em;
+  color: rgba(16,18,20,.55); }
+
+@media (max-width: 610px) {
+  .catalog { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat { transition: none; }
+}
