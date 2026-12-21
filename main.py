@@ -44,6 +44,10 @@ MIGRATIONS = [
  ("005_product_state", """ALTER TABLE products ADD COLUMN IF NOT EXISTS
    status text DEFAULT 'draft', ADD COLUMN IF NOT EXISTS featured boolean DEFAULT false,
    ADD COLUMN IF NOT EXISTS seo_title text DEFAULT '', ADD COLUMN IF NOT EXISTS seo_description text DEFAULT ''"""),
+ ("007_media", """CREATE TABLE IF NOT EXISTS media(
+   id serial PRIMARY KEY, album text NOT NULL, url text NOT NULL,
+   caption text DEFAULT '', sort int DEFAULT 0, active boolean DEFAULT true,
+   created_at timestamptz DEFAULT now())"""),
  ("006_webhook_events", """CREATE TABLE IF NOT EXISTS webhook_events(
    id serial PRIMARY KEY, provider text, event_id text, payload jsonb,
    processed_at timestamptz DEFAULT now(), UNIQUE(provider,event_id))"""),
@@ -212,6 +216,35 @@ async def upload(req: Request, file: UploadFile = File(...)):
         return {"url": os.environ["R2_PUBLIC_URL"].rstrip("/") + "/" + name}
     with open(os.path.join(UPLOAD_DIR, name), "wb") as f: f.write(data)
     return {"url": "/uploads/" + name, "note": "local storage; configure R2 for production"}
+
+@app.get("/api/media")
+def media(album: str = ""):
+    if not DB: return {"media": []}
+    with conn() as c:
+        q = "SELECT * FROM media WHERE active"
+        rows = c.execute(q + (" AND album=%s" if album else "") + " ORDER BY sort,created_at",
+                         (album,) if album else ()).fetchall()
+    return {"media": rows}
+
+@app.get("/api/admin/media")
+def admin_media(req: Request):
+    require_admin(req)
+    with conn() as c:
+        return {"media": c.execute("SELECT * FROM media ORDER BY album,sort,created_at").fetchall()}
+
+@app.post("/api/admin/media")
+async def add_media(req: Request):
+    require_admin(req); b = await req.json()
+    with conn() as c:
+        row = c.execute("INSERT INTO media(album,url,caption,sort) VALUES(%s,%s,%s,%s) RETURNING *",
+                        (b["album"], b["url"], b.get("caption",""), int(b.get("sort",0)))).fetchone()
+    return {"media": row}
+
+@app.delete("/api/admin/media/{mid}")
+def delete_media(mid: int, req: Request):
+    require_admin(req)
+    with conn() as c: c.execute("DELETE FROM media WHERE id=%s", (mid,))
+    return {"ok": True}
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
