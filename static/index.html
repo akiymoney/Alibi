@@ -25,8 +25,8 @@
         <a href="#contact">Contact</a>
       </nav>
       <div class="tools">
-        <button class="icon-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
-        <a class="icon-btn" href="#cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
+        <a class="icon-btn" href="/search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
+        <a class="icon-btn" href="/bag" data-bag aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
       </div>
     </header>
 
@@ -87,6 +87,7 @@
     <footer class="site-footer"><span>© 2026 ALIBI</span><span>Every story has an alibi.</span></footer>
   </div>
   <script src="js/main.js" defer></script>
+  <script src="/js/bag.js"></script>
 <script>
 // Single slideshow controller: media loads first, then controls/dots/autoplay
 // initialize from actual slides. Shop grid via safe DOM construction.
@@ -141,7 +142,7 @@
    const grid=document.createElement('div');
    grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:13px';
    products.forEach(p=>{
-    const a=document.createElement('article');
+    const a=document.createElement('a');a.href='/product/'+encodeURIComponent(p.slug);
     if(p.images&&p.images[0]){const img=document.createElement('img');img.src=p.images[0];img.alt=p.name;
      img.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;border-radius:13px';a.appendChild(img);}
     const t=document.createElement('h3');t.textContent=p.name;a.appendChild(t);

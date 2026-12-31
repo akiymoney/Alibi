@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALIBI — Search</title>
+  <meta name="theme-color" content="#F2F1ED">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/logo.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/shop.css">
+  <style>
+    /* Search field — Fibonacci scale; 21px text so phones don't zoom in. */
+    .search-form { margin-block: var(--fib-21) var(--fib-34); }
+    .search-label { display: block; font-size: var(--fib-13); text-transform: uppercase;
+      letter-spacing: .13em; color: rgba(16,18,20,.55); margin-bottom: var(--fib-8); }
+    .search-input { width: 100%; font: inherit; font-size: var(--fib-21); color: var(--ink);
+      background: #fff; border: 1px solid var(--ink); border-radius: var(--fib-13);
+      padding: var(--fib-13) var(--fib-21); }
+    .search-none { font-size: var(--fib-21); padding-bottom: var(--fib-55); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Alibi, home"><span class="brand-logo" role="img" aria-label="Alibi"></span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#about">About us</a>
+        <a href="/shop">Shop</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="tools">
+        <a class="icon-btn" href="/search" aria-label="Search" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
+        <a class="icon-btn" href="/bag" data-bag aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <h1 class="mega"><span data-fit>SEARCH</span></h1>
+
+      <form class="search-form" role="search">
+        <label class="search-label" for="q">Search the shop</label>
+        <input class="search-input" id="q" name="q" type="search" autocomplete="off" autofocus>
+      </form>
+
+      <section class="catalog" id="results" aria-label="Search results"></section>
+      <p class="search-none" id="none" hidden>No match. No comment.</p>
+
+      <footer class="catalog-foot">
+        <strong>ALIBI — NO COMMENT.</strong>
+        <span>Streetwear archive · Case 001 · Houston</span>
+      </footer>
+    </main>
+  </div>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/bag.js"></script>
+<script>
+(function(){
+  var input=document.getElementById('q');
+  var results=document.getElementById('results');
+  var none=document.getElementById('none');
+  var products=null; /* null until the one fetch lands */
+
+  /* Keep the words in the address, so going back from a product shows
+     the same results. */
+  input.value=new URLSearchParams(location.search).get('q')||'';
+  input.focus();
+
+  function card(p){
+    var a=document.createElement('a');a.className='cat';
+    a.href='/product/'+encodeURIComponent(p.slug);
+    var m=document.createElement('span');m.className='cat-media';
+    if(p.images&&p.images[0]){
+      var img=document.createElement('img');img.src=p.images[0];img.alt=p.name;
+      img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+      m.appendChild(img);
+    }else{
+      var s=document.createElement('strong');s.textContent='ALIBI';m.appendChild(s);
+    }
+    var meta=document.createElement('span');meta.className='cat-meta';
+    var n=document.createElement('span');n.textContent=p.name;
+    var r=document.createElement('span');r.className='cat-price';
+    r.textContent='$'+(p.price_cents/100).toFixed(2);
+    meta.append(n,r);a.append(m,meta);return a;
+  }
+
+  function matches(p,words){
+    var colors=(p.colors||[]).concat((p.variants||[]).map(function(v){return v.color;}));
+    var haystack=[p.name,p.product_type]
+      .concat(p.categories||[],colors)
+      .filter(Boolean).join(' ').toLowerCase();
+    return words.every(function(w){return haystack.indexOf(w)>-1;});
+  }
+
+  function render(){
+    if(!products)return;
+    var words=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var found=words.length
+      ?products.filter(function(p){return matches(p,words);})
+      :products;
+    results.replaceChildren(...found.map(card));
+    none.hidden=found.length>0;
+  }
+
+  input.addEventListener('input',function(){
+    var q=input.value;
+    history.replaceState(null,'',q?'/search?q='+encodeURIComponent(q):'/search');
+    render();
+  });
+  document.querySelector('.search-form').addEventListener('submit',function(e){
+    e.preventDefault();
+  });
+
+  fetch('/api/products').then(function(r){
+    if(!r.ok)throw new Error('products fetch failed');
+    return r.json();
+  }).then(function(d){
+    products=d.products||[];
+    render();
+  }).catch(function(){
+    products=[];
+    render();
+  });
+})();
+</script>
+</body>
+</html>

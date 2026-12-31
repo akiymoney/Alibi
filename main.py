@@ -299,4 +299,10 @@ def category_page(category: str):
         raise HTTPException(404)
     return FileResponse("static/category.html")
 
+@app.get("/bag")
+def bag_page(): return FileResponse("static/bag.html")
+
+@app.get("/search")
+def search_page(): return FileResponse("static/search.html")
+
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
