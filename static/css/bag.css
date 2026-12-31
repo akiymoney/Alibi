@@ -1,5 +1,6 @@
 /* ALIBI bag page — Fibonacci scale throughout: 3 5 8 13 21 34 55 89 144 233 377 610 987 */
 .bag-layout { display: grid; gap: var(--fib-34); padding-bottom: var(--fib-55); }
+.bag-layout[hidden] { display: none; }
 
 .bag-line { display: grid; grid-template-columns: var(--fib-89) minmax(0, 1fr) auto;
   gap: var(--fib-13); align-items: start; padding-block: var(--fib-21);
@@ -33,7 +34,7 @@
   text-transform: uppercase; letter-spacing: .13em; }
 .bag-subtotal-amount { font-family: var(--font-display); font-weight: 400;
   font-size: var(--fib-34); line-height: 1; letter-spacing: .02em; }
-.bag-summary .add-btn { width: 100%; }
+.bag-summary .add-btn { flex: none; width: 100%; }
 .bag-note { font-size: var(--fib-13); color: rgba(16,18,20,.55); }
 
 .bag-empty { padding-block: var(--fib-34) var(--fib-55); }
