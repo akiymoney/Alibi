@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALIBI — Bag</title>
+  <meta name="theme-color" content="#F2F1ED">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/logo.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/shop.css">
+  <link rel="stylesheet" href="/css/product.css">
+  <link rel="stylesheet" href="/css/bag.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Alibi, home"><span class="brand-logo" role="img" aria-label="Alibi"></span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#about">About us</a>
+        <a href="/shop">Shop</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="tools">
+        <a class="icon-btn" href="/search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
+        <a class="icon-btn" href="/bag" data-bag aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <h1 class="mega"><span data-fit>BAG</span></h1>
+
+      <div class="bag-empty" id="empty" hidden>
+        <p>Nothing here. No comment.</p>
+        <a class="add-btn" href="/shop">GO TO SHOP</a>
+      </div>
+
+      <div class="bag-layout" id="layout" hidden>
+        <section id="lines" aria-label="Bag items"></section>
+        <aside class="bag-summary" aria-label="Summary">
+          <p class="bag-subtotal"><span>SUBTOTAL</span><span class="bag-subtotal-amount" id="subtotal"></span></p>
+          <button class="add-btn" type="button" id="checkout" disabled>CHECKOUT</button>
+          <p class="bag-note">Checkout opens soon. No comment.</p>
+        </aside>
+      </div>
+
+      <footer class="catalog-foot">
+        <strong>ALIBI — NO COMMENT.</strong>
+        <span>Streetwear archive · Case 001 · Houston</span>
+      </footer>
+    </main>
+  </div>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/bag.js"></script>
+<script>
+(function(){
+  var lines=window.AlibiBag.read();
+  var unavailable={}; /* line key -> true, filled by the live price check */
+  function el(id){return document.getElementById(id);}
+  function money(c){return '$'+((Number(c)||0)/100).toFixed(2);}
+  function key(line){return [line.slug,line.color||'',line.size||''].join('|');}
+
+  function lineEl(line){
+    var row=document.createElement('article');row.className='bag-line';
+
+    var pic=document.createElement('a');pic.className='bag-pic';
+    pic.href='/product/'+encodeURIComponent(line.slug);
+    pic.setAttribute('aria-label',line.name);
+    if(line.image){
+      var img=document.createElement('img');img.src=line.image;img.alt=line.name;
+      pic.appendChild(img);
+    }else{
+      var s=document.createElement('strong');s.textContent='ALIBI';pic.appendChild(s);
+    }
+    row.appendChild(pic);
+
+    var mid=document.createElement('div');
+    var name=document.createElement('a');name.className='bag-name';
+    name.href='/product/'+encodeURIComponent(line.slug);name.textContent=line.name;
+    mid.appendChild(name);
+    var variant=[line.color,line.size].filter(Boolean).join(' / ');
+    if(variant){
+      var v=document.createElement('p');v.className='bag-variant';v.textContent=variant;
+      mid.appendChild(v);
+    }
+    if(unavailable[key(line)]){
+      var note=document.createElement('p');note.className='bag-unavailable';
+      note.textContent='No longer available';mid.appendChild(note);
+    }
+
+    var controls=document.createElement('div');controls.className='bag-controls';
+    if(!unavailable[key(line)]){
+      var minus=document.createElement('button');minus.type='button';minus.className='bag-qty-btn';
+      minus.textContent='−';minus.disabled=line.quantity<=1;
+      minus.setAttribute('aria-label','Decrease quantity of '+line.name);
+      minus.onclick=function(){
+        window.AlibiBag.setQuantity(line,line.quantity-1);
+        lines=window.AlibiBag.read();render();
+      };
+      var qty=document.createElement('span');qty.className='bag-qty';qty.textContent=line.quantity;
+      qty.setAttribute('aria-label','Quantity: '+line.quantity);
+      var plus=document.createElement('button');plus.type='button';plus.className='bag-qty-btn';
+      plus.textContent='+';
+      plus.setAttribute('aria-label','Increase quantity of '+line.name);
+      plus.onclick=function(){
+        window.AlibiBag.setQuantity(line,line.quantity+1);
+        lines=window.AlibiBag.read();render();
+      };
+      controls.append(minus,qty,plus);
+    }
+    var remove=document.createElement('button');remove.type='button';remove.className='bag-remove';
+    remove.textContent='Remove';
+    remove.setAttribute('aria-label','Remove '+line.name+' from bag');
+    remove.onclick=function(){
+      window.AlibiBag.remove(line);
+      lines=window.AlibiBag.read();render();
+    };
+    controls.appendChild(remove);
+    mid.appendChild(controls);
+    row.appendChild(mid);
+
+    var price=document.createElement('p');price.className='bag-price';
+    price.textContent=money((Number(line.unit_price_cents)||0)*(Number(line.quantity)||0));
+    row.appendChild(price);
+    return row;
+  }
+
+  function render(){
+    var empty=lines.length===0;
+    el('empty').hidden=!empty;
+    el('layout').hidden=empty;
+    if(empty)return;
+    el('lines').replaceChildren(...lines.map(lineEl));
+    var subtotal=lines.reduce(function(sum,line){
+      return unavailable[key(line)]?sum
+        :sum+(Number(line.unit_price_cents)||0)*(Number(line.quantity)||0);
+    },0);
+    el('subtotal').textContent=money(subtotal);
+  }
+
+  render();
+
+  /* Live prices: the variant's price if it has one, otherwise the product's.
+     A product (or that size and color) that is gone or unavailable stays in
+     the bag, marked, and out of the subtotal. If the fetch fails, the saved
+     prices stand. */
+  fetch('/api/products').then(function(r){
+    if(!r.ok)throw new Error('products fetch failed');
+    return r.json();
+  }).then(function(d){
+    var products={};
+    (d.products||[]).forEach(function(p){products[p.slug]=p;});
+    var changed=false;
+    unavailable={};
+    lines.forEach(function(line){
+      var p=products[line.slug];
+      if(!p){unavailable[key(line)]=true;return;}
+      var variants=p.variants||[];
+      var cents=p.price_cents;
+      if(variants.length){
+        var v=variants.find(function(x){
+          return (x.size||null)===(line.size||null)&&(x.color||null)===(line.color||null);
+        });
+        if(!v||v.available===false){unavailable[key(line)]=true;return;}
+        if(v.price_cents!=null)cents=v.price_cents;
+      }
+      if(cents!=null&&cents!==line.unit_price_cents){
+        line.unit_price_cents=cents;changed=true;
+      }
+    });
+    if(changed)window.AlibiBag.save(lines);
+    render();
+  }).catch(function(){/* saved prices already on screen */});
+
+  /* Another tab changed the bag: re-read and redraw (badge is bag.js's job). */
+  window.addEventListener('storage',function(e){
+    if(e.key==='alibi_cart'||e.key===null){lines=window.AlibiBag.read();render();}
+  });
+})();
+</script>
+</body>
+</html>

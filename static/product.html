@@ -24,8 +24,8 @@
         <a href="/#contact">Contact</a>
       </nav>
       <div class="tools">
-        <button class="icon-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
-        <a class="icon-btn" href="#cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
+        <a class="icon-btn" href="/search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
+        <a class="icon-btn" href="/bag" data-bag aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a>
       </div>
     </header>
 
@@ -69,6 +69,7 @@
       </footer>
     </main>
   </div>
+<script src="/js/bag.js"></script>
 <script>
 (function(){
   var slug=(location.pathname.split('/').filter(Boolean).pop()||'');
@@ -149,29 +150,36 @@
       }).catch(function(){});
     }
   }
-  function cart(){try{return JSON.parse(localStorage.getItem('alibi_cart')||'[]');}catch(e){return[];}}
-  function saveCart(c){localStorage.setItem('alibi_cart',JSON.stringify(c));
-    var n=c.reduce(function(s,i){return s+i.quantity;},0);
-    var bag=document.querySelector('[aria-label="Shopping bag"]');
-    if(bag)bag.setAttribute('aria-label','Shopping bag, '+n+' item'+(n===1?'':'s'));}
-  saveCart(cart());
   el('add').onclick=function(){
     var p=state.product,v=variant();if(!p||(v&&v.available===false))return;
-    var c=cart();
-    var line=c.find(function(i){return i.slug===p.slug&&i.size===state.size&&i.color===state.color;});
-    if(line)line.quantity++;
-    else c.push({id:p.id,slug:p.slug,name:p.name,image:(p.images||[])[0]||null,
+    window.AlibiBag.add({id:p.id,slug:p.slug,name:p.name,image:(p.images||[])[0]||null,
       size:state.size,color:state.color,
       unit_price_cents:(v&&v.price_cents!=null)?v.price_cents:p.price_cents,quantity:1});
-    saveCart(c);
-    var n=c.reduce(function(s,i){return s+i.quantity;},0);
-    el('note').textContent='Added to bag ('+n+' item'+(n===1?'':'s')+'): '+p.name+
-      (state.color||state.size?' — '+[state.color,state.size].filter(Boolean).join(' / '):'')+
-      '. Checkout opens soon. No comment.';
+    var parts=[state.color,state.size].filter(Boolean).join(' / ');
+    var link=document.createElement('a');link.href='/bag';link.textContent='View bag';
+    link.style.cssText='text-decoration:underline;text-underline-offset:3px';
+    el('note').replaceChildren(
+      document.createTextNode('Added: '+p.name+(parts?', '+parts:'')+'. '),link);
   };
-  document.querySelector('.fav-btn').onclick=function(){
-    var on=this.getAttribute('aria-pressed')==='true';
-    this.setAttribute('aria-pressed',String(!on));this.classList.toggle('is-active',!on);
+  /* Heart: remembered on this device as a list of product slugs. */
+  function favorites(){
+    try{
+      var parsed=JSON.parse(localStorage.getItem('alibi_favorites')||'[]');
+      return Array.isArray(parsed)?parsed:[];
+    }catch(e){return[];}
+  }
+  var favBtn=document.querySelector('.fav-btn');
+  function drawHeart(){
+    var on=favorites().indexOf(slug)>-1;
+    favBtn.setAttribute('aria-pressed',String(on));
+    favBtn.classList.toggle('is-active',on);
+  }
+  drawHeart();
+  favBtn.onclick=function(){
+    var favs=favorites(),i=favs.indexOf(slug);
+    if(i>-1)favs.splice(i,1);else favs.push(slug);
+    try{localStorage.setItem('alibi_favorites',JSON.stringify(favs));}catch(e){}
+    drawHeart();
   };
   fetch('/api/products').then(function(r){return r.json();}).then(function(d){
     var p=(d.products||[]).find(function(x){return x.slug===slug;});

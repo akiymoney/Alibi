@@ -38,6 +38,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tools { justify-self: end; display: flex; gap: var(--fib-8); }
 .icon-btn { width: var(--fib-34); height: var(--fib-34); padding: var(--fib-8); display: grid; place-items: center; background: transparent; border: 1px solid var(--ink); border-radius: var(--fib-8); }
 .icon-btn:hover { background: var(--ink); color: var(--cream); }
+[data-bag] { position: relative; }
+.bag-badge { position: absolute; top: calc(var(--fib-8) * -1); right: calc(var(--fib-8) * -1); width: var(--fib-21); height: var(--fib-21); display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--ink); font-size: var(--fib-13); font-weight: 600; line-height: 1; }
+.bag-badge[hidden] { display: none; }
 
 /* ---------- Catchphrase ---------- */
 .mega { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: .92; white-space: nowrap; margin-block: var(--fib-34) var(--fib-21); font-size: clamp(var(--fib-55), 9.4vw, var(--fib-233)); }
@@ -62,9 +65,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ph-2 { background-color: #D8D3C6; color: var(--ink); background-image: repeating-linear-gradient(135deg, rgba(16,18,20,.06) 0 var(--fib-3), transparent var(--fib-3) var(--fib-13)); }
 .ph-3 { background-color: #1A1C1F; color: var(--cream); }
 
-.label-card { position: absolute; top: var(--fib-13); left: var(--fib-13); right: var(--fib-13); display: flex; justify-content: space-between; align-items: flex-start; gap: var(--fib-13); background: rgba(255,255,255,.92); color: var(--ink); border-radius: var(--fib-21); padding: var(--fib-13) var(--fib-13) var(--fib-13) var(--fib-21); }
-.label-card h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--fib-21); letter-spacing: .01em; line-height: 1.2; }
-.label-card p { font-size: var(--fib-13); color: rgba(16,18,20,.7); margin-top: var(--fib-3); }
 .arrow-btn { flex: none; width: var(--fib-34); height: var(--fib-34); padding: var(--fib-8); display: grid; place-items: center; background: var(--accent); color: var(--ink); border-radius: var(--fib-8); }
 .arrow-btn:hover { background: var(--accent-deep); }
 
